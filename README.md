@@ -2,7 +2,7 @@
 
 Add tone-marked pinyin above each Chinese character in reflowable EPUB files. Runs entirely in your browser—files are never uploaded to a server.
 
-**Status:** Phase 0 scaffold (Vite, landing + convert routes, Vitest).
+**Status:** Phase 1 spike (first-chapter annotation pipeline, Vitest unit + integration tests).
 
 ## Development
 

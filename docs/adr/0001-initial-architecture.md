@@ -78,7 +78,7 @@ Publish the repository under the **MIT License**, public on GitHub (or equivalen
 
 ### Decision
 
-Use **pinyin-pro** for annotation, via its `html()` API to emit `<ruby>` markup. Enable name-aware conversion and tone sandhi; tone-marked pinyin only in v1.
+Use **pinyin-pro** for segmentation and readings (`pinyin()` with `type: "all"`), emitting minimal `<ruby>字<rt>zì</rt></ruby>` markup without library wrapper spans. Enable name-aware conversion and tone sandhi; tone-marked pinyin only in v1.
 
 ### Consequences
 

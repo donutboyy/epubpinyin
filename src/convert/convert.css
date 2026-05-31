@@ -55,3 +55,35 @@ h1 {
   color: #555;
   font-size: 0.9375rem;
 }
+
+.file-input {
+  display: inline-block;
+  margin: 1rem 0;
+}
+
+.file-input span {
+  background: #1a1a1a;
+  border-radius: 0.375rem;
+  color: #fff;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 0.9375rem;
+  padding: 0.625rem 1rem;
+}
+
+.file-input input {
+  display: none;
+}
+
+.status {
+  font-size: 0.9375rem;
+  margin: 0.75rem 0 0;
+}
+
+.status.success {
+  color: #0d6832;
+}
+
+.status.error {
+  color: #a11919;
+}
