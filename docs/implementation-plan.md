@@ -17,10 +17,10 @@ Tests use **Vitest** (same toolchain as Vite). Prefer **unit tests** for pure lo
 
 ### Tests
 
-| What | Type | Why |
-|------|------|-----|
-| Vitest + `@vitest/coverage-v8` (optional) | Setup | One command runs all tests in CI later |
-| Smoke: import app modules without throw | Unit | Catches broken path aliases / TS config early |
+| What                                      | Type  | Why                                           |
+| ----------------------------------------- | ----- | --------------------------------------------- |
+| Vitest + `@vitest/coverage-v8` (optional) | Setup | One command runs all tests in CI later        |
+| Smoke: import app modules without throw   | Unit  | Catches broken path aliases / TS config early |
 
 **Done when:** `npm run dev` serves both routes; `npm test` passes (even if only smoke).
 
@@ -30,29 +30,29 @@ Tests use **Vitest** (same toolchain as Vite). Prefer **unit tests** for pure lo
 
 **Goal:** One annotated chapter → downloadable EPUB. Main thread is fine for the spike; worker comes in Phase 3.
 
-| Step | What |
-|------|------|
-| 1.1 | Unzip EPUB with JSZip |
-| 1.2 | Parse OPF + spine |
-| 1.3 | Read one spine XHTML chapter |
-| 1.4 | Annotate with pinyin-pro `html()` (tone marks, name mode, sandhi) |
-| 1.5 | Skip existing `<ruby>`, `<script>`, `<style>` |
-| 1.6 | Inject dedicated ruby CSS |
-| 1.7 | Write chapter back + rezip |
-| 1.8 | Download `{basename}-pinyin.epub` |
+| Step | What                                                              |
+| ---- | ----------------------------------------------------------------- |
+| 1.1  | Unzip EPUB with JSZip                                             |
+| 1.2  | Parse OPF + spine                                                 |
+| 1.3  | Read one spine XHTML chapter                                      |
+| 1.4  | Annotate with pinyin-pro `html()` (tone marks, name mode, sandhi) |
+| 1.5  | Skip existing `<ruby>`, `<script>`, `<style>`                     |
+| 1.6  | Inject dedicated ruby CSS                                         |
+| 1.7  | Write chapter back + rezip                                        |
+| 1.8  | Download `{basename}-pinyin.epub`                                 |
 
 Keep a small hand-made **test EPUB** (1 chapter, Simplified prose) under `test/fixtures/`.
 
 ### Tests
 
-| What | Type | Why |
-|------|------|-----|
-| Output filename: `novel.epub` → `novel-pinyin.epub` | Unit | Product rule; trivial to break |
-| Annotate plain Chinese → `<ruby>` with `<rt>` | Unit | Core output shape |
-| Existing `<ruby>` left unchanged | Unit | `Existing annotation` in CONTEXT |
-| `<script>` / `<style>` content unchanged | Unit | `Unannotated regions` |
-| Injected CSS present in output zip | Integration | Fixture in → zip out; one happy path |
-| Repacked EPUB has valid `mimetype` first, uncompressed | Integration | Common EPUB packaging mistake |
+| What                                                   | Type        | Why                                  |
+| ------------------------------------------------------ | ----------- | ------------------------------------ |
+| Output filename: `novel.epub` → `novel-pinyin.epub`    | Unit        | Product rule; trivial to break       |
+| Annotate plain Chinese → `<ruby>` with `<rt>`          | Unit        | Core output shape                    |
+| Existing `<ruby>` left unchanged                       | Unit        | `Existing annotation` in CONTEXT     |
+| `<script>` / `<style>` content unchanged               | Unit        | `Unannotated regions`                |
+| Injected CSS present in output zip                     | Integration | Fixture in → zip out; one happy path |
+| Repacked EPUB has valid `mimetype` first, uncompressed | Integration | Common EPUB packaging mistake        |
 
 **Not yet:** full spine loop, validation, worker, UI.
 
@@ -71,12 +71,12 @@ Keep a small hand-made **test EPUB** (1 chapter, Simplified prose) under `test/f
 
 ### Tests
 
-| What | Type | Why |
-|------|------|-----|
-| Spine order preserved in output | Integration | Multi-chapter fixture (2–3 chapters) |
-| Non-spine assets byte-identical | Integration | Catches accidental re-encode |
-| OPF lists injected stylesheet | Unit / integration | Reader must find CSS |
-| Unlisted spine items skipped (e.g. nav-only) | Unit | OPF parsing edge cases |
+| What                                         | Type               | Why                                  |
+| -------------------------------------------- | ------------------ | ------------------------------------ |
+| Spine order preserved in output              | Integration        | Multi-chapter fixture (2–3 chapters) |
+| Non-spine assets byte-identical              | Integration        | Catches accidental re-encode         |
+| OPF lists injected stylesheet                | Unit / integration | Reader must find CSS                 |
+| Unlisted spine items skipped (e.g. nav-only) | Unit               | OPF parsing edge cases               |
 
 **Done when:** Full fixture book converts; tests assert chapter count and manifest entry.
 
@@ -94,11 +94,11 @@ Keep a small hand-made **test EPUB** (1 chapter, Simplified prose) under `test/f
 
 ### Tests
 
-| What | Type | Why |
-|------|------|-----|
-| Message types and payload shapes | Unit | Contract between UI and worker |
-| Cancel after chapter *N* → no `complete`, emits `cancelled` | Integration | Worker behavior; mock or short fixture |
-| Progress events count matches spine length | Integration | Regression on loop / off-by-one |
+| What                                                        | Type        | Why                                    |
+| ----------------------------------------------------------- | ----------- | -------------------------------------- |
+| Message types and payload shapes                            | Unit        | Contract between UI and worker         |
+| Cancel after chapter _N_ → no `complete`, emits `cancelled` | Integration | Worker behavior; mock or short fixture |
+| Progress events count matches spine length                  | Integration | Regression on loop / off-by-one        |
 
 Extract protocol types and handlers into testable modules (don't test `postMessage` wiring only through React).
 
@@ -112,24 +112,24 @@ Extract protocol types and handlers into testable modules (don't test `postMessa
 
 Run on main thread before worker starts:
 
-| Check | Result |
-|-------|--------|
-| Invalid / not EPUB | Hard stop |
-| Fixed-layout | Hard stop |
-| DRM / encryption | Hard stop |
-| File size > 100 MB | Hard stop |
-| File size > 50 MB | Warning, may continue |
-| Traditional > 5% in spine sample | Hard stop |
+| Check                            | Result                |
+| -------------------------------- | --------------------- |
+| Invalid / not EPUB               | Hard stop             |
+| Fixed-layout                     | Hard stop             |
+| DRM / encryption                 | Hard stop             |
+| File size > 100 MB               | Hard stop             |
+| File size > 50 MB                | Warning, may continue |
+| Traditional > 5% in spine sample | Hard stop             |
 
 ### Tests
 
-| What | Type | Why |
-|------|------|-----|
-| Each rejection reason maps to exactly one user message | Unit | Product requirement |
-| Size: 49 MB ok, 51 MB warn, 101 MB stop | Unit | Boundary table |
-| Traditional detection at 5% threshold | Unit | Pure function on sample strings |
-| Fixed-layout OPF/metadata detection | Unit | Small XML snippets as fixtures |
-| Valid fixture passes validation | Integration | Happy path gate |
+| What                                                   | Type        | Why                             |
+| ------------------------------------------------------ | ----------- | ------------------------------- |
+| Each rejection reason maps to exactly one user message | Unit        | Product requirement             |
+| Size: 49 MB ok, 51 MB warn, 101 MB stop                | Unit        | Boundary table                  |
+| Traditional detection at 5% threshold                  | Unit        | Pure function on sample strings |
+| Fixed-layout OPF/metadata detection                    | Unit        | Small XML snippets as fixtures  |
+| Valid fixture passes validation                        | Integration | Happy path gate                 |
 
 Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large binary EPUBs where possible.
 
@@ -148,13 +148,13 @@ Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large
 
 ### Tests
 
-| What | Type | Why |
-|------|------|-----|
-| Each unannotated tag type preserves inner text | Unit | Table-driven HTML snippets |
-| Mixed paragraph: prose annotated, code block not | Unit | Realistic chapter fragment |
-| No nested / duplicate `<ruby>` on re-run | Unit | Idempotence-ish guard |
-| Output XHTML well-formed (parseable DOM) | Unit | `DOMParser` + `parseFromString` error check |
-| Name/sandhi spot cases (few) | Unit | Lock expected pinyin-pro behavior |
+| What                                             | Type | Why                                         |
+| ------------------------------------------------ | ---- | ------------------------------------------- |
+| Each unannotated tag type preserves inner text   | Unit | Table-driven HTML snippets                  |
+| Mixed paragraph: prose annotated, code block not | Unit | Realistic chapter fragment                  |
+| No nested / duplicate `<ruby>` on re-run         | Unit | Idempotence-ish guard                       |
+| Output XHTML well-formed (parseable DOM)         | Unit | `DOMParser` + `parseFromString` error check |
+| Name/sandhi spot cases (few)                     | Unit | Lock expected pinyin-pro behavior           |
 
 **Skip:** exhaustive polyphone corpus; pinyin-pro owns that.
 
@@ -174,10 +174,10 @@ Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large
 
 ### Tests
 
-| What | Type | Why |
-|------|------|-----|
-| State reducer / hook transitions | Unit | idle → error, converting → cancelled, etc. |
-| Validation errors surface correct copy | Unit | Wire validation module to UI messages |
+| What                                   | Type | Why                                        |
+| -------------------------------------- | ---- | ------------------------------------------ |
+| State reducer / hook transitions       | Unit | idle → error, converting → cancelled, etc. |
+| Validation errors surface correct copy | Unit | Wire validation module to UI messages      |
 
 **Skip in v1:** Playwright/Cypress E2E, React component snapshots, file-input automation in CI.
 
@@ -193,8 +193,8 @@ Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large
 
 ### Tests
 
-| What | Type | Why |
-|------|------|-----|
+| What                                                 | Type        | Why                             |
+| ---------------------------------------------------- | ----------- | ------------------------------- |
 | Optional: build output contains key strings / routes | Build check | Cheap regression on static HTML |
 
 **Skip:** visual regression, SEO scoring tools in CI.
@@ -212,10 +212,10 @@ Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large
 
 ### Tests
 
-| What | Type | Why |
-|------|------|-----|
-| `npm run build` in CI | CI | Catches deploy breakages |
-| `npm test` in CI | CI | Full unit/integration suite |
+| What                                           | Type | Why                              |
+| ---------------------------------------------- | ---- | -------------------------------- |
+| `npm run build` in CI                          | CI   | Catches deploy breakages         |
+| `npm test` in CI                               | CI   | Full unit/integration suite      |
 | Sitemap lists `/` (and `/convert` if included) | Unit | Trivial parser on generated file |
 
 **Done when:** CI green on push; production preview works.
@@ -239,20 +239,20 @@ test/
     convert-full.test.ts
 ```
 
-- **Unit tests:** fast, no I/O or tiny strings/XML only.  
-- **Integration tests:** read fixture EPUBs from disk; keep fixtures **small** (< 50 KB).  
+- **Unit tests:** fast, no I/O or tiny strings/XML only.
+- **Integration tests:** read fixture EPUBs from disk; keep fixtures **small** (< 50 KB).
 - **Manual only:** e-reader display, reader compatibility matrix.
 
 ---
 
 ## Suggested PR sequence
 
-1. Scaffold + Vitest smoke  
-2. Spike + annotation unit tests + one integration test  
-3. Full spine + multi-chapter integration tests  
-4. Worker + protocol tests  
-5. Validation unit/integration tests  
-6. Convert UI state tests + manual QA  
+1. Scaffold + Vitest smoke
+2. Spike + annotation unit tests + one integration test
+3. Full spine + multi-chapter integration tests
+4. Worker + protocol tests
+5. Validation unit/integration tests
+6. Convert UI state tests + manual QA
 7. Landing + CI (build + test)
 
 ---
