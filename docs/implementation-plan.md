@@ -30,16 +30,16 @@ Tests use **Vitest** (same toolchain as Vite). Prefer **unit tests** for pure lo
 
 **Goal:** One annotated chapter → downloadable EPUB. Main thread is fine for the spike; worker comes in Phase 3.
 
-| Step | What                                                              |
-| ---- | ----------------------------------------------------------------- |
-| 1.1  | Unzip EPUB with JSZip                                             |
-| 1.2  | Parse OPF + spine                                                 |
-| 1.3  | Read one spine XHTML chapter                                      |
-| 1.4  | Annotate with pinyin-pro `html()` (tone marks, name mode, sandhi) |
-| 1.5  | Skip existing `<ruby>`, `<script>`, `<style>`                     |
-| 1.6  | Inject dedicated ruby CSS                                         |
-| 1.7  | Write chapter back + rezip                                        |
-| 1.8  | Download `{basename}-pinyin.epub`                                 |
+| Step | What                                                                                   |
+| ---- | -------------------------------------------------------------------------------------- |
+| 1.1  | Unzip EPUB with JSZip                                                                  |
+| 1.2  | Parse OPF + spine                                                                      |
+| 1.3  | Read one spine XHTML chapter                                                           |
+| 1.4  | Annotate with pinyin-pro `pinyin()` + minimal `<ruby>` (tone marks, name mode, sandhi) |
+| 1.5  | Skip existing `<ruby>`, `<script>`, `<style>`                                          |
+| 1.6  | Inject dedicated ruby CSS                                                              |
+| 1.7  | Write chapter back + rezip                                                             |
+| 1.8  | Download `{basename}-pinyin.epub`                                                      |
 
 Keep a small hand-made **test EPUB** (1 chapter, Simplified prose) under `test/fixtures/`.
 
@@ -48,7 +48,7 @@ Keep a small hand-made **test EPUB** (1 chapter, Simplified prose) under `test/f
 | What                                                   | Type        | Why                                  |
 | ------------------------------------------------------ | ----------- | ------------------------------------ |
 | Output filename: `novel.epub` → `novel-pinyin.epub`    | Unit        | Product rule; trivial to break       |
-| Annotate plain Chinese → `<ruby>` with `<rt>`          | Unit        | Core output shape                    |
+| Annotate plain Chinese → minimal `<ruby>` with `<rt>`  | Unit        | Core output shape; no wrapper spans  |
 | Existing `<ruby>` left unchanged                       | Unit        | `Existing annotation` in CONTEXT     |
 | `<script>` / `<style>` content unchanged               | Unit        | `Unannotated regions`                |
 | Injected CSS present in output zip                     | Integration | Fixture in → zip out; one happy path |
