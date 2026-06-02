@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { convertEpubSpike } from "@/lib/convert/spike";
+import { convertEpub } from "@/lib/convert/epub";
 
 type Status = "idle" | "converting" | "done" | "error";
 
@@ -30,7 +30,7 @@ export function ConversionTool() {
 
     try {
       const buffer = await file.arrayBuffer();
-      const { data, filename } = await convertEpubSpike(buffer, file.name);
+      const { data, filename } = await convertEpub(buffer, file.name);
       downloadBlob(data, filename);
       setLastFilename(filename);
       setStatus("done");
@@ -43,8 +43,8 @@ export function ConversionTool() {
   return (
     <section className="convert-panel">
       <p>
-        Upload a reflowable EPUB with Simplified Chinese text. The first spine
-        chapter is annotated on your device; download starts when conversion
+        Upload a reflowable EPUB with Simplified Chinese text. All spine
+        chapters are annotated on your device; download starts when conversion
         finishes.
       </p>
 
@@ -72,8 +72,8 @@ export function ConversionTool() {
       )}
 
       <p className="hint">
-        Spike build: first chapter only. Full-book conversion comes in a later
-        release.
+        Navigation files and images are copied unchanged; only spine body text
+        receives pinyin.
       </p>
     </section>
   );

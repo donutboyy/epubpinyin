@@ -2,7 +2,10 @@ export interface ManifestItem {
   id: string;
   href: string;
   mediaType: string;
+  properties?: string;
 }
+
+const ANNOTATABLE_MEDIA_TYPES = new Set(["application/xhtml+xml", "text/html"]);
 
 export interface EpubPackage {
   opfPath: string;
@@ -39,10 +42,61 @@ function parseManifest(document: Document): Map<string, ManifestItem> {
       continue;
     }
 
-    manifest.set(id, { id, href, mediaType });
+    manifest.set(id, {
+      id,
+      href,
+      mediaType,
+      properties: item.getAttribute("properties") ?? undefined,
+    });
   }
 
   return manifest;
+}
+
+function resolveManifestPath(pkg: EpubPackage, item: ManifestItem): string {
+  return resolvePath(pkg.opfDir, item.href);
+}
+
+/** True when a manifest item is an XHTML body document safe to annotate. */
+export function isAnnotatableSpineItem(item: ManifestItem): boolean {
+  if (!ANNOTATABLE_MEDIA_TYPES.has(item.mediaType)) {
+    return false;
+  }
+
+  const properties = item.properties?.split(/\s+/) ?? [];
+  if (properties.includes("nav")) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Spine-ordered zip paths for chapters that should receive pinyin annotation.
+ * Skips nav documents, NCX, images, and other non-body manifest items.
+ */
+export function getAnnotatableSpinePaths(pkg: EpubPackage): string[] {
+  const paths: string[] = [];
+  const seen = new Set<string>();
+
+  for (const idref of pkg.spine) {
+    const item = pkg.manifest.get(idref);
+    if (!item) {
+      throw new Error(`Spine references missing manifest item: ${idref}`);
+    }
+    if (!isAnnotatableSpineItem(item)) {
+      continue;
+    }
+
+    const path = resolveManifestPath(pkg, item);
+    if (seen.has(path)) {
+      continue;
+    }
+    seen.add(path);
+    paths.push(path);
+  }
+
+  return paths;
 }
 
 function parseSpine(document: Document): string[] {
@@ -75,23 +129,6 @@ export function parseOpf(opfPath: string, opfXml: string): EpubPackage {
     manifest: parseManifest(document),
     spine: parseSpine(document),
   };
-}
-
-export function getSpineChapterPath(
-  pkg: EpubPackage,
-  spineIndex = 0,
-): string | null {
-  const idref = pkg.spine[spineIndex];
-  if (!idref) {
-    return null;
-  }
-
-  const item = pkg.manifest.get(idref);
-  if (!item) {
-    return null;
-  }
-
-  return resolvePath(pkg.opfDir, item.href);
 }
 
 export function findOpfPath(containerXml: string): string {

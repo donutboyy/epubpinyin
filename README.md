@@ -2,7 +2,7 @@
 
 Add tone-marked pinyin above each Chinese character in reflowable EPUB files. Runs entirely in your browser—files are never uploaded to a server.
 
-**Status:** Phase 1 spike (first-chapter annotation pipeline, Vitest unit + integration tests).
+**Status:** Annotates all spine body chapters (multi-chapter fixture tests).
 
 ## Development
 
@@ -38,6 +38,7 @@ npm run check        # format + lint + test + build
 - Mostly Traditional Chinese text
 - Files over 100 MB (warn at 50 MB)
 - Batch conversion, in-browser preview, custom word lists
+- Non-UTF-8 chapter encodings (v1 assumes UTF-8; see [CONTEXT.md](CONTEXT.md))
 
 Reader display varies by device; no compatibility guarantees in v1.
 

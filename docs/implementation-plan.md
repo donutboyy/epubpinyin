@@ -235,8 +235,7 @@ test/
     annotate.test.ts
     worker-protocol.test.ts
   integration/
-    convert-spike.test.ts
-    convert-full.test.ts
+    convert-epub.test.ts
 ```
 
 - **Unit tests:** fast, no I/O or tiny strings/XML only.
