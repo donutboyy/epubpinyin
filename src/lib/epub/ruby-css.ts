@@ -1,3 +1,5 @@
+import { escapeHtml } from "@/lib/xml/escape";
+
 export const RUBY_CSS_FILENAME = "epubpinyin-ruby.css";
 export const RUBY_CSS_ID = "epubpinyin-ruby";
 
@@ -15,17 +17,20 @@ export function rubyCssZipPath(opfDir: string): string {
   return opfDir ? `${opfDir}/${RUBY_CSS_FILENAME}` : RUBY_CSS_FILENAME;
 }
 
-export function rubyCssLinkTag(): string {
-  return `<link rel="stylesheet" type="text/css" href="${RUBY_CSS_FILENAME}"/>`;
+export function rubyCssLinkTag(cssHref: string): string {
+  return `<link rel="stylesheet" type="text/css" href="${escapeHtml(cssHref)}"/>`;
 }
 
 /** Inserts the ruby stylesheet link into chapter head if missing. */
-export function injectRubyCssLink(chapterHtml: string): string {
-  if (chapterHtml.includes(RUBY_CSS_FILENAME)) {
+export function injectRubyCssLink(
+  chapterHtml: string,
+  cssHref = RUBY_CSS_FILENAME,
+): string {
+  if (chapterHtml.includes(cssHref)) {
     return chapterHtml;
   }
 
-  const link = rubyCssLinkTag();
+  const link = rubyCssLinkTag(cssHref);
   const headClose = chapterHtml.match(/<\/head>/i);
   if (headClose && headClose.index !== undefined) {
     return (

@@ -62,6 +62,14 @@ Converting multiple source books in one session without repeating the full uploa
 
 Parts of a chapter that receive no new pronunciation markup: existing annotation, scripts, styles, code blocks, and embedded graphics or formulas. Body prose outside these regions is annotated.
 
+### Spine chapters
+
+Conversion walks the OPF spine in order and annotates each manifest item that is an XHTML body document (`application/xhtml+xml` or `text/html`), skipping navigation documents (`properties` includes `nav`), images, and other non-text spine entries. The same chapter file is annotated at most once even if the spine lists it multiple times. Auxiliary spine entries marked `linear="no"` are still annotated in v1 if they are XHTML body documents.
+
+### Text encoding
+
+Chapter and package XML are read and written as UTF-8. Source books that declare another encoding in the XML prolog are not transcoded in v1.
+
 ### Annotation styling
 
 The annotated book includes a dedicated stylesheet so pronunciation text appears smaller and readable above each character. The first version adds this stylesheet without merging into the publisher's existing styles.

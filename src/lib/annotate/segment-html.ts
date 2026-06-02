@@ -1,19 +1,13 @@
 import { pinyin } from "pinyin-pro";
 
+import { escapeHtml } from "@/lib/xml/escape";
+
 import { PINYIN_SEGMENT_OPTIONS } from "./options";
 
 interface PinyinToken {
   origin: string;
   pinyin: string;
   isZh: boolean;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 function tokenize(text: string): PinyinToken[] {

@@ -1,6 +1,11 @@
 import { annotateChapterHtml } from "@/lib/annotate/chapter";
-import { findOpfPath, getSpineChapterPath, parseOpf } from "@/lib/epub/opf";
+import {
+  findOpfPath,
+  getAnnotatableSpinePaths,
+  parseOpf,
+} from "@/lib/epub/opf";
 import { registerManifestItem } from "@/lib/epub/opf-write";
+import { relativeZipPath } from "@/lib/epub/path";
 import {
   buildEpubZip,
   decodeText,
@@ -16,19 +21,19 @@ import {
 } from "@/lib/epub/ruby-css";
 import { buildOutputFilename } from "@/lib/filename";
 
-export interface SpikeConversionResult {
+export interface EpubConversionResult {
   data: Uint8Array;
   filename: string;
 }
 
 /**
- * Phase 1 spike: annotate the first spine chapter and repack the EPUB.
- * Other chapters and assets are copied unchanged.
+ * Annotates every annotatable spine XHTML chapter and repacks the EPUB.
+ * Non-spine assets, navigation files, and binary resources are copied unchanged.
  */
-export async function convertEpubSpike(
+export async function convertEpub(
   source: ArrayBuffer | Uint8Array,
   sourceFilename: string,
-): Promise<SpikeConversionResult> {
+): Promise<EpubConversionResult> {
   const entries = await readEpubEntries(source);
 
   const containerBytes = entries.get("META-INF/container.xml");
@@ -43,22 +48,26 @@ export async function convertEpubSpike(
   }
 
   const pkg = parseOpf(opfPath, decodeText(opfBytes));
-  const chapterPath = getSpineChapterPath(pkg, 0);
-  if (!chapterPath) {
-    throw new Error("EPUB spine has no readable chapter");
+  const chapterPaths = getAnnotatableSpinePaths(pkg);
+  if (chapterPaths.length === 0) {
+    throw new Error("EPUB spine has no annotatable chapters");
   }
-
-  const chapterBytes = entries.get(chapterPath);
-  if (!chapterBytes) {
-    throw new Error(`Spine chapter missing from archive: ${chapterPath}`);
-  }
-
-  const chapterSource = decodeText(chapterBytes);
-  let annotated = annotateChapterHtml(chapterSource);
-  annotated = injectRubyCssLink(annotated);
-  entries.set(chapterPath, encodeText(annotated));
 
   const cssZipPath = rubyCssZipPath(pkg.opfDir);
+
+  for (const chapterPath of chapterPaths) {
+    const chapterBytes = entries.get(chapterPath);
+    if (!chapterBytes) {
+      throw new Error(`Spine chapter missing from archive: ${chapterPath}`);
+    }
+
+    const cssHref = relativeZipPath(chapterPath, cssZipPath);
+    const chapterSource = decodeText(chapterBytes);
+    let annotated = annotateChapterHtml(chapterSource);
+    annotated = injectRubyCssLink(annotated, cssHref);
+    entries.set(chapterPath, encodeText(annotated));
+  }
+
   entries.set(cssZipPath, encodeText(RUBY_CSS));
 
   const updatedOpf = registerManifestItem(decodeText(opfBytes), {
@@ -68,12 +77,7 @@ export async function convertEpubSpike(
   });
   entries.set(opfPath, encodeText(updatedOpf));
 
-  const outputEntries = new Map<string, Uint8Array | string>();
-  for (const [path, content] of entries) {
-    outputEntries.set(path, content);
-  }
-
-  const data = await buildEpubZip(outputEntries);
+  const data = await buildEpubZip(entries);
 
   return {
     data,
