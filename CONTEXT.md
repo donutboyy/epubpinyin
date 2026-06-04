@@ -26,9 +26,13 @@ Body text written in Simplified Chinese. Traditional Chinese books and text are 
 
 ### Scope validation
 
-Checks run before conversion starts. If the source book or its text is out of scope, conversion does not run and the user sees one specific reason (for example: fixed-layout, DRM, traditional text, or invalid file).
+Checks run on the main thread before the conversion worker starts. If the source book or its text is out of scope, conversion does not run and the user sees one specific reason (for example: fixed-layout, DRM, traditional text, or invalid file).
 
-Traditional text is detected by scanning a sample of spine body text. Conversion is allowed when traditional characters make up at most 5% of Chinese characters in that sample; above that threshold, validation fails.
+Validation unpacks the EPUB once; a successful upload unpacks it again in the worker (known v1 cost for large files).
+
+**DRM** is inferred from `META-INF/encryption.xml` or structured encryption markers in `META-INF/rights.xml` (not from casual prose such as “not encrypted”).
+
+**Traditional text** is detected heuristically: a sample of spine body text is scanned, and characters that match a static list of common Traditional forms are counted. Conversion is allowed when those markers make up at most 5% of Chinese characters in the sample; above that threshold, validation fails. Books using Traditional forms outside the list may pass incorrectly; Simplified books with many marker characters (names, mixed editions) may fail incorrectly.
 
 ### Size limits
 

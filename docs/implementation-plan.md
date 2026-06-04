@@ -4,9 +4,24 @@ Build order for v1 of **EPUB Pinyin Converter**, aligned with [CONTEXT.md](../CO
 
 Tests use **Vitest** (same toolchain as Vite). Prefer **unit tests** for pure logic; add **fixture EPUBs** only where integration adds real signal. Skip UI snapshot tests and full browser E2E in v1—they are brittle for little gain on a client-only tool.
 
+## Current progress
+
+| Phase                        | Status   | Notes                                                                        |
+| ---------------------------- | -------- | ---------------------------------------------------------------------------- |
+| 0 Scaffold                   | **Done** | Vite + React, `/` and `/convert`, Vitest smoke                               |
+| 1 Spike                      | **Done** | Single-chapter pipeline, fixtures, annotation tests                          |
+| 2 Full book                  | **Done** | All spine chapters, multi-chapter integration tests                          |
+| 3 Worker + progress + cancel | **Done** | `epub.worker.ts`, protocol, `/convert` progress UI                           |
+| 4 Scope validation           | **Done** | Pre-worker gate; all rejection reasons tested; rights.xml heuristic hardened |
+| 5 Annotation correctness     | **Next** | Expanded skip regions, idempotence                                           |
+| 6 Convert UI                 | Partial  | Size warning + dismiss; progress, cancel; drag-and-drop pending              |
+| 7–8 Landing + deploy         | Pending  | FAQ, privacy, SEO, production host                                           |
+
 ---
 
 ## Phase 0 — Scaffold
+
+**Status: done.**
 
 **Goal:** Runnable dev environment, two routes, empty shells.
 
@@ -27,6 +42,8 @@ Tests use **Vitest** (same toolchain as Vite). Prefer **unit tests** for pure lo
 ---
 
 ## Phase 1 — Core pipeline spike
+
+**Status: done.**
 
 **Goal:** One annotated chapter → downloadable EPUB. Main thread is fine for the spike; worker comes in Phase 3.
 
@@ -54,13 +71,15 @@ Keep a small hand-made **test EPUB** (1 chapter, Simplified prose) under `test/f
 | Injected CSS present in output zip                     | Integration | Fixture in → zip out; one happy path |
 | Repacked EPUB has valid `mimetype` first, uncompressed | Integration | Common EPUB packaging mistake        |
 
-**Not yet:** full spine loop, validation, worker, UI.
-
 **Done when:** Manual e-reader check on fixture + `npm test` covers annotation and one end-to-end zip assertion.
+
+(Spine loop, worker, and basic convert UI landed in Phases 2–3; validation remains Phase 4.)
 
 ---
 
 ## Phase 2 — Full book conversion
+
+**Status: done.**
 
 **Goal:** All spine text documents; assets copied unchanged.
 
@@ -84,29 +103,34 @@ Keep a small hand-made **test EPUB** (1 chapter, Simplified prose) under `test/f
 
 ## Phase 3 — Web Worker + progress + cancel
 
+**Status: done.**
+
 **Goal:** Responsive UI; chapter-granularity progress; cooperative cancel.
 
 3.1 Move pipeline into Vite worker entry.  
 3.2 `postMessage` protocol: `progress`, `complete`, `error`, `cancelled`.  
 3.3 Progress payload: chapter index + total.  
-3.4 Cancel flag checked between chapters.  
+3.4 Cancel flag checked between pipeline steps (after unzip, between chapters, before repack).  
 3.5 Main thread: upload, progress, cancel, download.
 
 ### Tests
 
-| What                                                        | Type        | Why                                    |
-| ----------------------------------------------------------- | ----------- | -------------------------------------- |
-| Message types and payload shapes                            | Unit        | Contract between UI and worker         |
-| Cancel after chapter _N_ → no `complete`, emits `cancelled` | Integration | Worker behavior; mock or short fixture |
-| Progress events count matches spine length                  | Integration | Regression on loop / off-by-one        |
+| What                                                       | Type        | Why                                               |
+| ---------------------------------------------------------- | ----------- | ------------------------------------------------- |
+| Message types and payload shapes                           | Unit        | `worker-protocol.test.ts`                         |
+| Outbound dispatch (`progress`, `complete`, `cancelled`, …) | Unit        | `worker-message-handler.test.ts`                  |
+| Cancel after chapter _N_ / before repack → no full result  | Integration | `convert-progress.test.ts` on `convertEpub` hooks |
+| Progress events count matches spine length                 | Integration | `convert-progress.test.ts`                        |
 
-Extract protocol types and handlers into testable modules (don't test `postMessage` wiring only through React).
+Extract protocol types and handlers into testable modules (don't test `postMessage` wiring only through React). Real `Worker` wiring is thin; hooks + dispatcher are the tested contract.
 
 **Done when:** UI responsive on large book; protocol tests pass without a browser.
 
 ---
 
 ## Phase 4 — Scope validation
+
+**Status: done.**
 
 **Goal:** Hard stop before worker with **one specific reason** per failure.
 
@@ -130,14 +154,21 @@ Run on main thread before worker starts:
 | Traditional detection at 5% threshold                  | Unit        | Pure function on sample strings |
 | Fixed-layout OPF/metadata detection                    | Unit        | Small XML snippets as fixtures  |
 | Valid fixture passes validation                        | Integration | Happy path gate                 |
+| Traditional over 5% in spine sample                    | Unit        | `validateEpubScope` inline EPUB |
+| File size > 100 MB                                     | Unit        | `validateEpubFile` (size only)  |
+| Benign vs structured `rights.xml`                      | Unit        | Avoid DRM false positives       |
 
 Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large binary EPUBs where possible.
 
-**Done when:** Every out-of-scope case has a test; in-scope fixture reaches conversion.
+**Known v1 cost:** validation and conversion each call `readEpubEntries` on success (main thread + worker). Revisit if large-book UX needs it.
+
+**Done when:** Every out-of-scope case has a test; in-scope fixture reaches conversion. _(Met in `validation.test.ts`: invalid, fixed-layout, DRM, traditional, `tooLarge` via `validateEpubFile`, minimal happy path.)_
 
 ---
 
 ## Phase 5 — Annotation correctness
+
+**Status: next.**
 
 **Goal:** Safe markup; expanded skip regions; no double-wrap.
 
@@ -163,6 +194,8 @@ Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large
 ---
 
 ## Phase 6 — Convert UI
+
+**Status: partial** (file picker, validating, size warning with continue or “Choose another file”, progress, cancel; drag-and-drop pending).
 
 **Goal:** Usable `/convert` page.
 
@@ -231,11 +264,16 @@ test/
     multi-chapter.epub    # 2–3 chapters + image
   unit/
     filename.test.ts
-    validation.test.ts
+    validation.test.ts          # Phase 4
     annotate.test.ts
     worker-protocol.test.ts
+    worker-message-handler.test.ts
+    convert-epub.test.ts
+    opf.test.ts
+    path.test.ts
   integration/
     convert-epub.test.ts
+    convert-progress.test.ts
 ```
 
 - **Unit tests:** fast, no I/O or tiny strings/XML only.
