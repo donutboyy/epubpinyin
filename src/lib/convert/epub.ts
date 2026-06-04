@@ -26,6 +26,33 @@ export interface EpubConversionResult {
   filename: string;
 }
 
+export class ConversionCancelledError extends Error {
+  constructor() {
+    super("Conversion cancelled");
+    this.name = "ConversionCancelledError";
+  }
+}
+
+export interface ConvertEpubOptions {
+  /** Called after each spine chapter is annotated (1-based index). */
+  onProgress?: (chapterIndex: number, chapterTotal: number) => void;
+  /** Checked between pipeline steps; when true, conversion stops cooperatively. */
+  shouldCancel?: () => boolean;
+}
+
+export function isConversionCancelled(cause: unknown): boolean {
+  return (
+    cause instanceof ConversionCancelledError ||
+    (cause instanceof Error && cause.name === "ConversionCancelledError")
+  );
+}
+
+function throwIfCancelled(options: ConvertEpubOptions): void {
+  if (options.shouldCancel?.()) {
+    throw new ConversionCancelledError();
+  }
+}
+
 /**
  * Annotates every annotatable spine XHTML chapter and repacks the EPUB.
  * Non-spine assets, navigation files, and binary resources are copied unchanged.
@@ -33,8 +60,10 @@ export interface EpubConversionResult {
 export async function convertEpub(
   source: ArrayBuffer | Uint8Array,
   sourceFilename: string,
+  options: ConvertEpubOptions = {},
 ): Promise<EpubConversionResult> {
   const entries = await readEpubEntries(source);
+  throwIfCancelled(options);
 
   const containerBytes = entries.get("META-INF/container.xml");
   if (!containerBytes) {
@@ -54,8 +83,17 @@ export async function convertEpub(
   }
 
   const cssZipPath = rubyCssZipPath(pkg.opfDir);
+  const chapterTotal = chapterPaths.length;
+  throwIfCancelled(options);
 
-  for (const chapterPath of chapterPaths) {
+  for (
+    let chapterIndex = 0;
+    chapterIndex < chapterPaths.length;
+    chapterIndex++
+  ) {
+    throwIfCancelled(options);
+
+    const chapterPath = chapterPaths[chapterIndex]!;
     const chapterBytes = entries.get(chapterPath);
     if (!chapterBytes) {
       throw new Error(`Spine chapter missing from archive: ${chapterPath}`);
@@ -66,6 +104,8 @@ export async function convertEpub(
     let annotated = annotateChapterHtml(chapterSource);
     annotated = injectRubyCssLink(annotated, cssHref);
     entries.set(chapterPath, encodeText(annotated));
+
+    options.onProgress?.(chapterIndex + 1, chapterTotal);
   }
 
   entries.set(cssZipPath, encodeText(RUBY_CSS));
@@ -77,6 +117,7 @@ export async function convertEpub(
   });
   entries.set(opfPath, encodeText(updatedOpf));
 
+  throwIfCancelled(options);
   const data = await buildEpubZip(entries);
 
   return {
