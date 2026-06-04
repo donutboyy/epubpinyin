@@ -61,7 +61,8 @@ function walk(node: Node): void {
 
 /**
  * Adds minimal ruby pronunciation markup to plain Chinese text in an XHTML chapter.
- * Existing ruby, script, and style regions are left unchanged.
+ * Skips existing ruby, script, style, code, pre, svg, and math subtrees; attribute
+ * values (e.g. image alt text) are never annotated.
  */
 export function annotateChapterHtml(chapterHtml: string): string {
   const document = new DOMParser().parseFromString(
