@@ -64,7 +64,9 @@ Converting multiple source books in one session without repeating the full uploa
 
 ### Unannotated regions
 
-Parts of a chapter that receive no new pronunciation markup: existing annotation, scripts, styles, code blocks, and embedded graphics or formulas. Body prose outside these regions is annotated.
+Parts of a chapter that receive no new pronunciation markup: existing annotation, scripts, styles, code blocks (`code`, `pre`), and embedded graphics or formulas (`svg`, `math`). Body prose outside these regions is annotated.
+
+**Alt text and attributes:** Only text nodes under `body` are candidates for new ruby. Attribute values (including `alt` on images, `title`, `aria-label`, and similar) are left unchanged even when they contain Chinese.
 
 ### Spine chapters
 
