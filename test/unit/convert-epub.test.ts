@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { convertEpub } from "@/lib/convert/epub";
+import { convertEpub, isConversionCancelled } from "@/lib/convert/epub";
 import { buildEpubZip, encodeText } from "@/lib/epub/repack";
 import { MINIMAL_FIXTURE_CHAPTER_XHTML } from "../helpers/minimal-epub";
 
@@ -45,6 +45,15 @@ async function buildEpubFromOpf(opfXml: string): Promise<Uint8Array> {
     ]),
   );
 }
+
+describe("isConversionCancelled", () => {
+  it("matches by error name when instanceof fails across bundles", () => {
+    const err = new Error("Conversion cancelled");
+    err.name = "ConversionCancelledError";
+    expect(isConversionCancelled(err)).toBe(true);
+    expect(isConversionCancelled(new Error("other"))).toBe(false);
+  });
+});
 
 describe("convertEpub errors", () => {
   it("rejects EPUBs with no annotatable spine chapters", async () => {
