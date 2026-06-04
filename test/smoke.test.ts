@@ -8,7 +8,9 @@ describe("smoke", () => {
     const { dispatchWorkerOutboundMessage } =
       await import("@/lib/convert/worker-message-handler");
     const protocol = await import("@/lib/convert/worker-protocol");
+    const { validateEpubFile } = await import("@/lib/validation/validate");
     expect(ConversionTool).toBeTypeOf("function");
+    expect(validateEpubFile).toBeTypeOf("function");
     expect(convertEpub).toBeTypeOf("function");
     expect(runConversion).toBeTypeOf("function");
     expect(dispatchWorkerOutboundMessage).toBeTypeOf("function");

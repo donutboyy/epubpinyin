@@ -2,7 +2,7 @@
 
 Add tone-marked pinyin above each Chinese character in reflowable EPUB files. Runs entirely in your browser—files are never uploaded to a server.
 
-**Status:** Annotates all spine body chapters (multi-chapter fixture tests).
+**Status:** Full-book conversion in a Web Worker with per-chapter progress, cancel, and pre-upload scope validation (`/convert`). Landing content and deploy are not done yet.
 
 ## Development
 
@@ -19,7 +19,7 @@ npm run check        # format + lint + test + build
 ## What it does
 
 1. Upload a Chinese EPUB (reflowable, Simplified text).
-2. The browser validates the file and adds pinyin annotations using [pinyin-pro](https://pinyin-pro.cn/en/).
+2. The browser checks scope (valid EPUB, reflowable, no DRM, size, Traditional %), then annotates spine chapters in a Web Worker using [pinyin-pro](https://pinyin-pro.cn/en/), with chapter-level progress and cancel.
 3. Download `{original-name}-pinyin.epub` and open it in your e-reader.
 
 ## v1 scope
@@ -42,11 +42,11 @@ npm run check        # format + lint + test + build
 
 Reader display varies by device; no compatibility guarantees in v1.
 
-## Planned stack
+## Stack
 
 - Vite, React, TypeScript
-- JSZip + pinyin-pro in a Web Worker
-- Static hosting (landing at `/`, tool at `/convert`)
+- JSZip + pinyin-pro in a Web Worker (conversion pipeline)
+- Static hosting (landing at `/`, tool at `/convert`)—deploy in Phase 8
 
 See [docs/implementation-plan.md](docs/implementation-plan.md) for build order and testing strategy, [docs/adr/0001-initial-architecture.md](docs/adr/0001-initial-architecture.md) for architecture decisions, and [CONTEXT.md](CONTEXT.md) for product terminology.
 
