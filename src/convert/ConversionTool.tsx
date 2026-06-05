@@ -14,7 +14,11 @@ import {
   isPanelBusy,
 } from "@/convert/conversion-ui-state";
 import { downloadBlob } from "@/convert/download";
-import { extractEpubFileFromDataTransfer } from "@/convert/epub-file";
+import {
+  dataTransferHasDroppedFiles,
+  extractEpubFileFromDataTransfer,
+  REJECTED_DROP_MESSAGE,
+} from "@/convert/epub-file";
 import { displayMessagesFromValidationResult } from "@/convert/validation-ui";
 import { ConversionCancelledError } from "@/lib/convert/epub";
 import {
@@ -34,6 +38,7 @@ export function ConversionTool() {
   const [dragOver, setDragOver] = useState(false);
   const activeConversionRef = useRef<RunConversionHandle | null>(null);
   const pendingConversionRef = useRef<ValidationSuccess | null>(null);
+  const validationRequestIdRef = useRef(0);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -100,11 +105,15 @@ export function ConversionTool() {
         return;
       }
 
+      const requestId = ++validationRequestIdRef.current;
       dispatch({ type: "file_selected" });
       pendingConversionRef.current = null;
 
       const result = await validateEpubFile(file);
-      if (!mountedRef.current) {
+      if (
+        !mountedRef.current ||
+        validationRequestIdRef.current !== requestId
+      ) {
         return;
       }
 
@@ -115,6 +124,10 @@ export function ConversionTool() {
       }
 
       if (!result.ok) {
+        dispatch({
+          type: "validation_failed",
+          message: "Validation failed.",
+        });
         return;
       }
 
@@ -179,9 +192,17 @@ export function ConversionTool() {
       if (isFileInputBusy(state)) {
         return;
       }
-      const file = extractEpubFileFromDataTransfer(event.dataTransfer);
+      const transfer = event.dataTransfer;
+      const file = extractEpubFileFromDataTransfer(transfer);
       if (file) {
         void handleFile(file);
+        return;
+      }
+      if (dataTransferHasDroppedFiles(transfer)) {
+        dispatch({
+          type: "validation_failed",
+          message: REJECTED_DROP_MESSAGE,
+        });
       }
     },
     [handleFile, state],
