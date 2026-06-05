@@ -1,8 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import JSZip from "jszip";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { convertEpub } from "@/lib/convert/epub";
+import {
+  RUBY_CSS_FILENAME,
+  RUBY_CSS_ID,
+  rubyCssZipPath,
+} from "@/lib/epub/ruby-css";
 import {
   installWorkerDom,
   resetWorkerDomInstallForTests,
@@ -99,9 +105,23 @@ describe("installWorkerDom", () => {
     installWorkerDom();
 
     const source = await readFile(minimalFixturePath);
-    const result = await convertEpub(source, "minimal.epub");
+    const { data, filename } = await convertEpub(source, "minimal.epub");
 
-    expect(result.filename).toBe("minimal-pinyin.epub");
-    expect(result.data.byteLength).toBeGreaterThan(0);
+    expect(filename).toBe("minimal-pinyin.epub");
+
+    const zip = await JSZip.loadAsync(data);
+    const css = await zip.file(rubyCssZipPath("OEBPS"))?.async("string");
+    expect(css).toContain("ruby rt");
+
+    const opf = await zip.file("OEBPS/content.opf")?.async("string");
+    expect(opf).toContain(`id="${RUBY_CSS_ID}"`);
+    expect(opf).toContain(`href="${RUBY_CSS_FILENAME}"`);
+
+    const chapter = await zip.file("OEBPS/chapter.xhtml")?.async("string");
+    expect(chapter).toMatch(/<ruby>你<rt>nǐ<\/rt><\/ruby>/);
+    expect(chapter).toMatch(/<ruby>中<rt>zhōng<\/rt><\/ruby>/);
+    expect(chapter).not.toContain("py-result-item");
+    expect(chapter).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(chapter).toContain("<!DOCTYPE html>");
   });
 });

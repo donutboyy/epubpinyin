@@ -21,6 +21,17 @@ async function readDistLandingIfFresh(): Promise<string | null> {
   }
 }
 
+async function readDistLandingForBuildCheck(): Promise<string> {
+  const html = await readDistLandingIfFresh();
+  if (html) {
+    return html;
+  }
+
+  throw new Error(
+    "dist/index.html is missing or older than index.html. Run npm run build before this test.",
+  );
+}
+
 describe("landing page content", () => {
   it("includes how it works, FAQ, privacy, and convert link", async () => {
     const html = await readFile(landingPath, "utf8");
@@ -54,10 +65,7 @@ describe("landing page content", () => {
 
 describe("landing build output", () => {
   it("preserves key routes and strings in dist after build", async () => {
-    const html = await readDistLandingIfFresh();
-    if (!html) {
-      return;
-    }
+    const html = await readDistLandingForBuildCheck();
 
     expect(html).toContain('id="faq"');
     expect(html).toContain("EPUB Pinyin Converter");
