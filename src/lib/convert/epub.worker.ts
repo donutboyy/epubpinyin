@@ -1,3 +1,5 @@
+import "@/lib/xml/worker-dom-polyfill";
+
 import { convertEpub, isConversionCancelled } from "@/lib/convert/epub";
 import type {
   WorkerInboundMessage,
