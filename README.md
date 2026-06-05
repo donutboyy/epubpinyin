@@ -2,7 +2,7 @@
 
 Add tone-marked pinyin above each Chinese character in reflowable EPUB files. Runs entirely in your browser—files are never uploaded to a server.
 
-**Status:** Full-book conversion in a Web Worker with per-chapter progress, cancel, and pre-upload scope validation (`/convert`). Landing content and deploy are not done yet.
+**Status:** Full-book conversion in a Web Worker with per-chapter progress, cancel, pre-upload scope validation, and convert UI with drag-and-drop (`/convert`). Landing content and deploy are not done yet.
 
 ## Development
 
