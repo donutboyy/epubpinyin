@@ -1,5 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type DragEvent,
+} from "react";
 
+import {
+  conversionUiReducer,
+  initialConversionUiState,
+  isFileInputBusy,
+  isPanelBusy,
+} from "@/convert/conversion-ui-state";
+import { downloadBlob } from "@/convert/download";
+import { extractEpubFileFromDataTransfer } from "@/convert/epub-file";
+import { displayMessagesFromValidationResult } from "@/convert/validation-ui";
 import { ConversionCancelledError } from "@/lib/convert/epub";
 import {
   runConversion,
@@ -9,32 +25,13 @@ import { formatChapterProgress } from "@/lib/convert/worker-protocol";
 import type { ValidationSuccess } from "@/lib/validation/validate";
 import { validateEpubFile } from "@/lib/validation/validate";
 
-type Status =
-  | "idle"
-  | "validating"
-  | "warning"
-  | "converting"
-  | "done"
-  | "error"
-  | "cancelled";
-
-function downloadBlob(data: Uint8Array, filename: string): void {
-  const blob = new Blob([data], { type: "application/epub+zip" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
-
 export function ConversionTool() {
-  const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState<string | null>(null);
-  const [warning, setWarning] = useState<string | null>(null);
-  const [lastFilename, setLastFilename] = useState<string | null>(null);
-  const [progressLabel, setProgressLabel] = useState<string | null>(null);
-  const [cancelPending, setCancelPending] = useState(false);
+  const [state, dispatch] = useReducer(
+    conversionUiReducer,
+    undefined,
+    initialConversionUiState,
+  );
+  const [dragOver, setDragOver] = useState(false);
   const activeConversionRef = useRef<RunConversionHandle | null>(null);
   const pendingConversionRef = useRef<ValidationSuccess | null>(null);
   const mountedRef = useRef(true);
@@ -54,9 +51,7 @@ export function ConversionTool() {
       return;
     }
 
-    setStatus("converting");
-    setProgressLabel(null);
-    setCancelPending(false);
+    dispatch({ type: "start_converting" });
     pendingConversionRef.current = null;
 
     try {
@@ -65,7 +60,10 @@ export function ConversionTool() {
           if (!mountedRef.current) {
             return;
           }
-          setProgressLabel(formatChapterProgress(chapterIndex, chapterTotal));
+          dispatch({
+            type: "progress",
+            label: formatChapterProgress(chapterIndex, chapterTotal),
+          });
         },
       });
       activeConversionRef.current = handle;
@@ -75,27 +73,24 @@ export function ConversionTool() {
         return;
       }
       downloadBlob(data, filename);
-      setLastFilename(filename);
-      setStatus("done");
-      setProgressLabel(null);
-      setWarning(null);
+      dispatch({ type: "conversion_done", filename });
       pendingConversionRef.current = null;
     } catch (cause) {
       if (!mountedRef.current) {
         return;
       }
-      setProgressLabel(null);
       pendingConversionRef.current = null;
       if (cause instanceof ConversionCancelledError) {
-        setStatus("cancelled");
-        setError(null);
+        dispatch({ type: "conversion_cancelled" });
       } else {
-        setStatus("error");
-        setError(cause instanceof Error ? cause.message : "Conversion failed");
+        dispatch({
+          type: "conversion_error",
+          message:
+            cause instanceof Error ? cause.message : "Conversion failed",
+        });
       }
     } finally {
       activeConversionRef.current = null;
-      setCancelPending(false);
     }
   }, []);
 
@@ -105,12 +100,7 @@ export function ConversionTool() {
         return;
       }
 
-      setStatus("validating");
-      setError(null);
-      setWarning(null);
-      setLastFilename(null);
-      setProgressLabel(null);
-      setCancelPending(false);
+      dispatch({ type: "file_selected" });
       pendingConversionRef.current = null;
 
       const result = await validateEpubFile(file);
@@ -118,16 +108,19 @@ export function ConversionTool() {
         return;
       }
 
-      if (!result.ok) {
-        setStatus("error");
-        setError(result.message);
+      const display = displayMessagesFromValidationResult(result);
+      if (display && "error" in display) {
+        dispatch({ type: "validation_failed", message: display.error });
         return;
       }
 
-      if (result.warning) {
+      if (!result.ok) {
+        return;
+      }
+
+      if (display && "warning" in display) {
         pendingConversionRef.current = result;
-        setWarning(result.warning);
-        setStatus("warning");
+        dispatch({ type: "validation_warning", message: display.warning });
         return;
       }
 
@@ -147,35 +140,83 @@ export function ConversionTool() {
 
   const handleDismissWarning = useCallback(() => {
     pendingConversionRef.current = null;
-    setWarning(null);
-    setStatus("idle");
+    dispatch({ type: "dismiss_warning" });
   }, []);
 
   const handleCancel = useCallback(() => {
-    if (cancelPending || !activeConversionRef.current) {
+    if (state.cancelPending || !activeConversionRef.current) {
       return;
     }
-    setCancelPending(true);
+    dispatch({ type: "cancel_requested" });
     activeConversionRef.current.cancel();
-  }, [cancelPending]);
+  }, [state.cancelPending]);
 
-  const inputBusy = status === "validating" || status === "converting";
-  const panelBusy = inputBusy || status === "warning";
+  const handleDragEnter = useCallback((event: DragEvent) => {
+    event.preventDefault();
+    if (!isFileInputBusy(state)) {
+      setDragOver(true);
+    }
+  }, [state]);
+
+  const handleDragLeave = useCallback((event: DragEvent) => {
+    event.preventDefault();
+    const related = event.relatedTarget as Node | null;
+    if (related && event.currentTarget.contains(related)) {
+      return;
+    }
+    setDragOver(false);
+  }, []);
+
+  const handleDragOver = useCallback((event: DragEvent) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = isFileInputBusy(state) ? "none" : "copy";
+  }, [state]);
+
+  const handleDrop = useCallback(
+    (event: DragEvent) => {
+      event.preventDefault();
+      setDragOver(false);
+      if (isFileInputBusy(state)) {
+        return;
+      }
+      const file = extractEpubFileFromDataTransfer(event.dataTransfer);
+      if (file) {
+        void handleFile(file);
+      }
+    },
+    [handleFile, state],
+  );
+
+  const panelClassName = [
+    "convert-panel",
+    dragOver && !isFileInputBusy(state) ? "convert-panel--drag-over" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <section className="convert-panel" aria-busy={panelBusy}>
+    <section
+      className={panelClassName}
+      aria-busy={isPanelBusy(state)}
+      onDragEnter={handleDragEnter}
+      onDragLeave={handleDragLeave}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+    >
       <p>
         Upload a reflowable EPUB with Simplified Chinese text. All spine
         chapters are annotated on your device; download starts when conversion
         finishes.
       </p>
 
+      <p className="drop-hint">Drag and drop an EPUB here, or choose a file.</p>
+
       <label className="file-input">
         <span>Choose EPUB</span>
         <input
           type="file"
           accept=".epub,application/epub+zip"
-          disabled={inputBusy}
+          disabled={isFileInputBusy(state)}
           onChange={(event) => {
             void handleFile(event.target.files?.[0] ?? null);
             event.target.value = "";
@@ -183,15 +224,15 @@ export function ConversionTool() {
         />
       </label>
 
-      {status === "validating" && (
+      {state.status === "validating" && (
         <p className="status" aria-live="polite">
           Validating…
         </p>
       )}
 
-      {status === "warning" && warning && (
+      {state.status === "warning" && state.warning && (
         <div className="warning-panel" role="alert">
-          <p className="status warning">{warning}</p>
+          <p className="status warning">{state.warning}</p>
           <div className="warning-actions">
             <button
               type="button"
@@ -211,30 +252,30 @@ export function ConversionTool() {
         </div>
       )}
 
-      {status === "converting" && (
+      {state.status === "converting" && (
         <div className="converting-controls">
           <p className="status" aria-live="polite">
-            {progressLabel ?? "Preparing…"}
+            {state.progressLabel ?? "Preparing…"}
           </p>
           <button
             type="button"
             className="cancel-button"
-            disabled={cancelPending}
+            disabled={state.cancelPending}
             onClick={handleCancel}
           >
             Cancel
           </button>
         </div>
       )}
-      {status === "done" && lastFilename && (
-        <p className="status success">Downloaded {lastFilename}</p>
+      {state.status === "done" && state.lastFilename && (
+        <p className="status success">Downloaded {state.lastFilename}</p>
       )}
-      {status === "cancelled" && (
+      {state.status === "cancelled" && (
         <p className="status">Conversion cancelled.</p>
       )}
-      {status === "error" && error && (
+      {state.status === "error" && state.error && (
         <p className="status error" role="alert">
-          {error}
+          {state.error}
         </p>
       )}
 

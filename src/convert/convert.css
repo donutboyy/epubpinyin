@@ -48,6 +48,20 @@ h1 {
   border: 1px solid #ddd;
   border-radius: 0.5rem;
   padding: 1.25rem;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.convert-panel--drag-over {
+  background: #f5f9ff;
+  border-color: #4a7fc1;
+}
+
+.drop-hint {
+  color: #555;
+  font-size: 0.9375rem;
+  margin: 0 0 0.5rem;
 }
 
 .hint,

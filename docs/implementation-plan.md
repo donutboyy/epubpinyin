@@ -14,7 +14,7 @@ Tests use **Vitest** (same toolchain as Vite). Prefer **unit tests** for pure lo
 | 3 Worker + progress + cancel | **Done** | `epub.worker.ts`, protocol, `/convert` progress UI                           |
 | 4 Scope validation           | **Done** | Pre-worker gate; all rejection reasons tested; rights.xml heuristic hardened |
 | 5 Annotation correctness     | **Done** | Extended skip regions, idempotence, name/sandhi spot tests, alt-text policy  |
-| 6 Convert UI                 | Partial  | Size warning + dismiss; progress, cancel; drag-and-drop pending              |
+| 6 Convert UI                 | **Done** | DnD + file picker; reducer tests; validation UI message contract             |
 | 7–8 Landing + deploy         | Pending  | FAQ, privacy, SEO, production host                                           |
 
 ---
@@ -195,7 +195,7 @@ Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large
 
 ## Phase 6 — Convert UI
 
-**Status: partial** (file picker, validating, size warning with continue or “Choose another file”, progress, cancel; drag-and-drop pending).
+**Status: done.** Drag-and-drop, file picker, full state flow, size warning, error panel, download; `conversion-ui-state` reducer + UI message tests.
 
 **Goal:** Usable `/convert` page.
 
@@ -265,6 +265,9 @@ test/
   unit/
     filename.test.ts
     validation.test.ts          # Phase 4
+    conversion-ui-state.test.ts # Phase 6
+    validation-ui.test.ts       # Phase 6
+    epub-file.test.ts           # Phase 6
     annotate.test.ts
     worker-protocol.test.ts
     worker-message-handler.test.ts
