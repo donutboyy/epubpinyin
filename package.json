@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "jszip": "^3.10.1",
+    "linkedom": "^0.18.12",
     "pinyin-pro": "^3.28.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
