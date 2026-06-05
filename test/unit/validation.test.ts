@@ -391,4 +391,17 @@ describe("validateEpubFile", () => {
       expect(result.filename).toBe("large.epub");
     }
   });
+
+  it("throws when signal is already aborted", async () => {
+    const buffer = await readFile(minimalFixturePath);
+    const file = new File([buffer], "minimal.epub", {
+      type: "application/epub+zip",
+    });
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(
+      validateEpubFile(file, { signal: controller.signal }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+  });
 });

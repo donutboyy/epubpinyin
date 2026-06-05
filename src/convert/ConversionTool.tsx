@@ -19,7 +19,10 @@ import {
   extractEpubFileFromDataTransfer,
   REJECTED_DROP_MESSAGE,
 } from "@/convert/epub-file";
-import { displayMessagesFromValidationResult } from "@/convert/validation-ui";
+import {
+  applyFileValidationOutcome,
+  resolveFileValidation,
+} from "@/convert/file-validation-flow";
 import { ConversionCancelledError } from "@/lib/convert/epub";
 import {
   runConversion,
@@ -39,12 +42,15 @@ export function ConversionTool() {
   const activeConversionRef = useRef<RunConversionHandle | null>(null);
   const pendingConversionRef = useRef<ValidationSuccess | null>(null);
   const validationRequestIdRef = useRef(0);
+  const validationAbortRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(true);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      validationAbortRef.current?.abort();
+      validationAbortRef.current = null;
       activeConversionRef.current?.cancel();
       activeConversionRef.current = null;
       pendingConversionRef.current = null;
@@ -90,8 +96,7 @@ export function ConversionTool() {
       } else {
         dispatch({
           type: "conversion_error",
-          message:
-            cause instanceof Error ? cause.message : "Conversion failed",
+          message: cause instanceof Error ? cause.message : "Conversion failed",
         });
       }
     } finally {
@@ -105,39 +110,26 @@ export function ConversionTool() {
         return;
       }
 
+      validationAbortRef.current?.abort();
+      const validationAbort = new AbortController();
+      validationAbortRef.current = validationAbort;
+
       const requestId = ++validationRequestIdRef.current;
       dispatch({ type: "file_selected" });
       pendingConversionRef.current = null;
 
-      const result = await validateEpubFile(file);
-      if (
-        !mountedRef.current ||
-        validationRequestIdRef.current !== requestId
-      ) {
-        return;
-      }
-
-      const display = displayMessagesFromValidationResult(result);
-      if (display && "error" in display) {
-        dispatch({ type: "validation_failed", message: display.error });
-        return;
-      }
-
-      if (!result.ok) {
-        dispatch({
-          type: "validation_failed",
-          message: "Validation failed.",
-        });
-        return;
-      }
-
-      if (display && "warning" in display) {
-        pendingConversionRef.current = result;
-        dispatch({ type: "validation_warning", message: display.warning });
-        return;
-      }
-
-      await startConversion(result);
+      const outcome = await resolveFileValidation(file, requestId, {
+        validationRequestIdRef,
+        mountedRef,
+        validateEpubFile: (selected) =>
+          validateEpubFile(selected, { signal: validationAbort.signal }),
+      });
+      await applyFileValidationOutcome(
+        outcome,
+        dispatch,
+        pendingConversionRef,
+        startConversion,
+      );
     },
     [startConversion],
   );
@@ -164,12 +156,15 @@ export function ConversionTool() {
     activeConversionRef.current.cancel();
   }, [state.cancelPending]);
 
-  const handleDragEnter = useCallback((event: DragEvent) => {
-    event.preventDefault();
-    if (!isFileInputBusy(state)) {
-      setDragOver(true);
-    }
-  }, [state]);
+  const handleDragEnter = useCallback(
+    (event: DragEvent) => {
+      event.preventDefault();
+      if (!isFileInputBusy(state)) {
+        setDragOver(true);
+      }
+    },
+    [state],
+  );
 
   const handleDragLeave = useCallback((event: DragEvent) => {
     event.preventDefault();
@@ -180,10 +175,13 @@ export function ConversionTool() {
     setDragOver(false);
   }, []);
 
-  const handleDragOver = useCallback((event: DragEvent) => {
-    event.preventDefault();
-    event.dataTransfer.dropEffect = isFileInputBusy(state) ? "none" : "copy";
-  }, [state]);
+  const handleDragOver = useCallback(
+    (event: DragEvent) => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = isFileInputBusy(state) ? "none" : "copy";
+    },
+    [state],
+  );
 
   const handleDrop = useCallback(
     (event: DragEvent) => {

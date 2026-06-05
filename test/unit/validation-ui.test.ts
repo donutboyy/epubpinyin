@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   displayMessagesFromValidationResult,
-  validationErrorDisplayMessage,
-  validationWarningDisplayMessage,
   SIZE_WARNING_MESSAGE,
 } from "@/convert/validation-ui";
 import { messageForReason } from "@/lib/validation/messages";
@@ -18,12 +16,6 @@ const REASONS: ValidationReason[] = [
 ];
 
 describe("validation UI messages", () => {
-  it("uses validation module copy for each rejection reason", () => {
-    for (const reason of REASONS) {
-      expect(validationErrorDisplayMessage(reason)).toBe(messageForReason(reason));
-    }
-  });
-
   it("maps ValidationFailure to the same message shown in validate", () => {
     for (const reason of REASONS) {
       const message = messageForReason(reason);
@@ -37,16 +29,13 @@ describe("validation UI messages", () => {
   });
 
   it("maps size warning from validation success", () => {
-    const warning = SIZE_WARNING_MESSAGE;
     const result = displayMessagesFromValidationResult({
       ok: true,
       buffer: new ArrayBuffer(0),
       filename: "big.epub",
-      warning,
+      warning: SIZE_WARNING_MESSAGE,
     });
-    expect(result).toEqual({
-      warning: validationWarningDisplayMessage(warning),
-    });
+    expect(result).toEqual({ warning: SIZE_WARNING_MESSAGE });
   });
 
   it("returns null for a clean validation success", () => {
