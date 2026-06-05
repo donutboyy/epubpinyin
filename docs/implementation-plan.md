@@ -15,7 +15,8 @@ Tests use **Vitest** (same toolchain as Vite). Prefer **unit tests** for pure lo
 | 4 Scope validation           | **Done** | Pre-worker gate; all rejection reasons tested; rights.xml heuristic hardened |
 | 5 Annotation correctness     | **Done** | Extended skip regions, idempotence, name/sandhi spot tests, alt-text policy  |
 | 6 Convert UI                 | **Done** | DnD + file picker; reducer tests; validation UI message contract             |
-| 7–8 Landing + deploy         | Pending  | FAQ, privacy, SEO, production host                                           |
+| 7 Landing + trust content    | **Done** | FAQ, privacy, GitHub/issues links, landing content test                      |
+| 8 SEO + deploy               | Pending  | robots.txt, sitemap, meta, production host                                   |
 
 ---
 
@@ -220,6 +221,8 @@ Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large
 
 ## Phase 7 — Landing + trust content
 
+**Status: done.** FAQ (scope and limits), privacy, GitHub + issues links, in-page nav; `landing.test.ts`.
+
 **Goal:** Static product site per CONTEXT (`Product site`).
 
 - How it works, FAQ, privacy, GitHub/issues link, link to `/convert`.
@@ -268,6 +271,7 @@ test/
     conversion-ui-state.test.ts # Phase 6
     validation-ui.test.ts       # Phase 6
     epub-file.test.ts           # Phase 6
+    landing.test.ts             # Phase 7
     annotate.test.ts
     worker-protocol.test.ts
     worker-message-handler.test.ts

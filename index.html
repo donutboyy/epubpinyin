@@ -21,44 +21,184 @@
       <p>
         <a class="button" href="/convert.html">Open conversion tool</a>
       </p>
+      <nav class="page-nav" aria-label="On this page">
+        <a href="#how-it-works">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#source">Source</a>
+      </nav>
     </header>
 
     <main>
-      <section>
+      <section id="how-it-works">
         <h2>How it works</h2>
         <ol>
-          <li>Upload a reflowable EPUB with Simplified Chinese body text.</li>
           <li>
-            The browser validates the file and adds pronunciation markup using
-            <a href="https://pinyin-pro.cn/en/">pinyin-pro</a>.
+            Open the <a href="/convert.html">conversion tool</a> and upload a
+            reflowable EPUB with Simplified Chinese body text (drag-and-drop or
+            file picker).
           </li>
           <li>
-            Download <code>{name}-pinyin.epub</code> and open it in your
-            e-reader.
+            The browser checks scope on your device—valid EPUB, reflowable
+            layout, no DRM, file size, and a Traditional-Chinese sample—then
+            annotates spine chapters in a background worker using
+            <a href="https://pinyin-pro.cn/en/">pinyin-pro</a>. You see
+            chapter-level progress and can cancel.
+          </li>
+          <li>
+            When conversion finishes, download
+            <code>{name}-pinyin.epub</code> and open it in your e-reader.
           </li>
         </ol>
       </section>
 
-      <section>
+      <section id="faq">
+        <h2>FAQ</h2>
+        <p class="section-intro">
+          Scope and limits for the first version. See
+          <a href="https://github.com/donutboyy/epubpinyin/blob/main/CONTEXT.md"
+            >CONTEXT.md</a
+          >
+          in the repository for full product terminology.
+        </p>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>What kinds of EPUBs are supported?</summary>
+            <p>
+              Reflowable EPUBs whose spine body text is mostly Simplified
+              Chinese. The tool walks spine chapters in order and adds
+              tone-marked pinyin above plain Chinese text. Navigation files,
+              images, and other assets are copied unchanged.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>What is not supported in v1?</summary>
+            <ul>
+              <li>
+                Fixed-layout books (comics, picture books, and similar)
+              </li>
+              <li>DRM-protected EPUBs</li>
+              <li>
+                Books that appear to use mostly Traditional Chinese (heuristic
+                sample; see below)
+              </li>
+              <li>Files over 100&nbsp;MB (warning at 50&nbsp;MB)</li>
+              <li>
+                Batch conversion, in-browser chapter preview, or custom word
+                lists
+              </li>
+              <li>
+                Non-UTF-8 chapter encodings (v1 reads and writes UTF-8 only)
+              </li>
+            </ul>
+          </details>
+
+          <details class="faq-item">
+            <summary>How are Traditional Chinese books detected?</summary>
+            <p>
+              Before conversion starts, a sample of spine body text is scanned.
+              Characters that match a static list of common Traditional forms are
+              counted. Conversion is allowed when those markers make up at most
+              5% of Chinese characters in the sample. Books using Traditional
+              forms outside the list may pass incorrectly; Simplified books with
+              many marker characters (names, mixed editions) may fail
+              incorrectly.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>What file size limits apply?</summary>
+            <p>
+              Files over 50&nbsp;MB show a warning but you may continue; files
+              over 100&nbsp;MB are rejected before conversion starts. Large
+              books can take tens of seconds to process in the browser.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>What pinyin format is used?</summary>
+            <p>
+              Tone-marked pinyin only (syllables with diacritics, e.g.
+              <code>zhōng</code>). Tone numbers and toneless spellings are not
+              offered in v1. Name-aware readings and tone sandhi are applied
+              automatically.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>What happens to existing ruby or code in a chapter?</summary>
+            <p>
+              Existing <code>ruby</code> markup is left unchanged. Scripts,
+              styles, code blocks (<code>code</code>, <code>pre</code>), and
+              embedded graphics or formulas (<code>svg</code>,
+              <code>math</code>) are not annotated. Chinese in HTML attributes
+              (such as image <code>alt</code> text) is also left unchanged.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Will the annotated book work on my e-reader?</summary>
+            <p>
+              Annotated books target standard reflowable EPUB readers, but
+              display varies by device and app. There is no compatibility
+              guarantee in v1.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Why does validation unpack my file before conversion?</summary>
+            <p>
+              Scope checks run on the main thread before the worker starts. On
+              success, the worker unpacks the EPUB again to convert it. That
+              double read is a known v1 cost for large files.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section id="privacy">
         <h2>Privacy</h2>
         <p>
-          Conversion runs entirely in your browser. Source books are not
-          uploaded to or stored on any server.
+          <strong>Local conversion:</strong> the annotated book is produced
+          entirely on your device. Source books are not transmitted to or stored
+          on any server. The conversion tool runs in your browser; closing the
+          tab ends the session. No account or upload is required.
+        </p>
+        <p>
+          The landing page is static HTML. Only the conversion tool loads the
+          worker and libraries needed to process your file.
         </p>
       </section>
 
-      <section>
+      <section id="source">
         <h2>Source</h2>
         <p>
-          Open source under the MIT License.
-          <a href="https://github.com/">View on GitHub</a> (link pending
-          publication).
+          Open source under the
+          <a href="https://opensource.org/licenses/MIT">MIT License</a>.
         </p>
+        <ul>
+          <li>
+            <a href="https://github.com/donutboyy/epubpinyin">GitHub repository</a>
+          </li>
+          <li>
+            <a href="https://github.com/donutboyy/epubpinyin/issues"
+              >Report an issue</a
+            >
+          </li>
+        </ul>
       </section>
     </main>
 
     <footer>
-      <p><a href="/convert.html">Convert an EPUB</a></p>
+      <p>
+        <a href="/convert.html">Convert an EPUB</a>
+        ·
+        <a href="https://github.com/donutboyy/epubpinyin/issues"
+          >Report a problem</a
+        >
+      </p>
     </footer>
   </body>
 </html>
