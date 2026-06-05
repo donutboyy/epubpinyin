@@ -18,6 +18,11 @@ export interface ValidateEpubInput {
   filename: string;
   /** Reported byte length (e.g. `File.size`); enforced before unpacking. */
   fileSize: number;
+  signal?: AbortSignal;
+}
+
+export interface ValidateEpubFileOptions {
+  signal?: AbortSignal;
 }
 
 export interface ValidationFailure {
@@ -39,9 +44,17 @@ function fail(reason: ValidationReason): ValidationFailure {
   return { ok: false, reason, message: messageForReason(reason) };
 }
 
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw new DOMException("Validation aborted", "AbortError");
+  }
+}
+
 export async function validateEpubScope(
   input: ValidateEpubInput,
 ): Promise<ValidationResult> {
+  throwIfAborted(input.signal);
+
   const sizeCheck = checkFileSize(input.fileSize);
   if (!sizeCheck.ok && sizeCheck.reason) {
     return fail(sizeCheck.reason);
@@ -53,6 +66,8 @@ export async function validateEpubScope(
   } catch {
     return fail("invalidFile");
   }
+
+  throwIfAborted(input.signal);
 
   const containerBytes = entries.get("META-INF/container.xml");
   if (!containerBytes) {
@@ -79,6 +94,8 @@ export async function validateEpubScope(
     return fail("invalidFile");
   }
 
+  throwIfAborted(input.signal);
+
   if (hasDrmProtection(entries)) {
     return fail("drm");
   }
@@ -93,6 +110,8 @@ export async function validateEpubScope(
   }
 
   const sampleText = collectSpineSampleText(pkg, entries);
+  throwIfAborted(input.signal);
+
   if (exceedsTraditionalThreshold(sampleText)) {
     return fail("traditional");
   }
@@ -105,16 +124,24 @@ export async function validateEpubScope(
   };
 }
 
-export async function validateEpubFile(file: File): Promise<ValidationResult> {
+export async function validateEpubFile(
+  file: File,
+  options: ValidateEpubFileOptions = {},
+): Promise<ValidationResult> {
+  throwIfAborted(options.signal);
+
   const sizeCheck = checkFileSize(file.size);
   if (!sizeCheck.ok && sizeCheck.reason) {
     return fail(sizeCheck.reason);
   }
 
   const buffer = await file.arrayBuffer();
+  throwIfAborted(options.signal);
+
   return validateEpubScope({
     buffer,
     filename: file.name,
     fileSize: file.size,
+    signal: options.signal,
   });
 }

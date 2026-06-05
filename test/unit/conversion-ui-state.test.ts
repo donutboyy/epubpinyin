@@ -43,10 +43,14 @@ describe("conversionUiReducer", () => {
   });
 
   it("validation_failed shows a single error", () => {
-    const next = reduceAll(initialConversionUiState(), { type: "file_selected" }, {
-      type: "validation_failed",
-      message: "DRM-protected EPUBs cannot be converted.",
-    });
+    const next = reduceAll(
+      initialConversionUiState(),
+      { type: "file_selected" },
+      {
+        type: "validation_failed",
+        message: "DRM-protected EPUBs cannot be converted.",
+      },
+    );
     expect(next).toMatchObject({
       status: "error",
       error: "DRM-protected EPUBs cannot be converted.",
@@ -55,17 +59,23 @@ describe("conversionUiReducer", () => {
   });
 
   it("validation_warning holds warning until dismissed or converting", () => {
-    const warning = reduceAll(initialConversionUiState(), { type: "file_selected" }, {
-      type: "validation_warning",
-      message: "slow",
-    });
+    const warning = reduceAll(
+      initialConversionUiState(),
+      { type: "file_selected" },
+      {
+        type: "validation_warning",
+        message: "slow",
+      },
+    );
     expect(warning.status).toBe("warning");
     expect(warning.warning).toBe("slow");
 
     const idle = conversionUiReducer(warning, { type: "dismiss_warning" });
     expect(idle).toEqual(initialConversionUiState());
 
-    const converting = conversionUiReducer(warning, { type: "start_converting" });
+    const converting = conversionUiReducer(warning, {
+      type: "start_converting",
+    });
     expect(converting.status).toBe("converting");
     expect(converting.warning).toBeNull();
   });
@@ -91,10 +101,14 @@ describe("conversionUiReducer", () => {
   });
 
   it("converting → error surfaces conversion message", () => {
-    const next = reduceAll(initialConversionUiState(), { type: "start_converting" }, {
-      type: "conversion_error",
-      message: "Worker exploded",
-    });
+    const next = reduceAll(
+      initialConversionUiState(),
+      { type: "start_converting" },
+      {
+        type: "conversion_error",
+        message: "Worker exploded",
+      },
+    );
     expect(next).toMatchObject({
       status: "error",
       error: "Worker exploded",
@@ -102,10 +116,14 @@ describe("conversionUiReducer", () => {
   });
 
   it("conversion_done records filename", () => {
-    const next = reduceAll(initialConversionUiState(), { type: "start_converting" }, {
-      type: "conversion_done",
-      filename: "novel-pinyin.epub",
-    });
+    const next = reduceAll(
+      initialConversionUiState(),
+      { type: "start_converting" },
+      {
+        type: "conversion_done",
+        filename: "novel-pinyin.epub",
+      },
+    );
     expect(next).toMatchObject({
       status: "done",
       lastFilename: "novel-pinyin.epub",
@@ -124,9 +142,9 @@ describe("conversionUiReducer", () => {
 
 describe("conversion UI selectors", () => {
   it("marks file input busy only while validating or converting", () => {
-    expect(isFileInputBusy({ ...initialConversionUiState(), status: "idle" })).toBe(
-      false,
-    );
+    expect(
+      isFileInputBusy({ ...initialConversionUiState(), status: "idle" }),
+    ).toBe(false);
     expect(
       isFileInputBusy({ ...initialConversionUiState(), status: "validating" }),
     ).toBe(true);

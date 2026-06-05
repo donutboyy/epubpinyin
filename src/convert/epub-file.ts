@@ -1,12 +1,8 @@
-export const REJECTED_DROP_MESSAGE =
-  "Please drop an EPUB file (.epub).";
+export const REJECTED_DROP_MESSAGE = "Please drop an EPUB file (.epub).";
 
 const EPUB_EXTENSIONS = [".epub"];
 
-const EPUB_MIME_TYPES = new Set([
-  "application/epub+zip",
-  "application/epub",
-]);
+const EPUB_MIME_TYPES = new Set(["application/epub+zip", "application/epub"]);
 
 export function isAcceptedEpubFile(file: File): boolean {
   const name = file.name.toLowerCase();
@@ -26,7 +22,6 @@ export function extractEpubFileFromDataTransfer(
         return file;
       }
     }
-    return null;
   }
 
   for (const item of transfer.items) {

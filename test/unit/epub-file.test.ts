@@ -18,9 +18,7 @@ describe("isAcceptedEpubFile", () => {
 
   it("accepts epub MIME types", () => {
     expect(
-      isAcceptedEpubFile(
-        makeFile("download", "application/epub+zip"),
-      ),
+      isAcceptedEpubFile(makeFile("download", "application/epub+zip")),
     ).toBe(true);
   });
 
@@ -45,6 +43,21 @@ describe("extractEpubFileFromDataTransfer", () => {
     const transfer = new DataTransfer();
     transfer.items.add(makeFile("cover.png", "image/png"));
     expect(extractEpubFileFromDataTransfer(transfer)).toBeNull();
+  });
+
+  it("checks items when files list has no accepted epub", () => {
+    const epub = makeFile("novel.epub", "application/epub+zip");
+    const transfer = {
+      files: [makeFile("notes.txt", "text/plain")],
+      items: [
+        {
+          kind: "file",
+          getAsFile: () => epub,
+        },
+      ],
+    } as unknown as DataTransfer;
+
+    expect(extractEpubFileFromDataTransfer(transfer)?.name).toBe("novel.epub");
   });
 });
 

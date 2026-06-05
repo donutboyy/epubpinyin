@@ -76,9 +76,7 @@
           <details class="faq-item">
             <summary>What is not supported in v1?</summary>
             <ul>
-              <li>
-                Fixed-layout books (comics, picture books, and similar)
-              </li>
+              <li>Fixed-layout books (comics, picture books, and similar)</li>
               <li>DRM-protected EPUBs</li>
               <li>
                 Books that appear to use mostly Traditional Chinese (heuristic
@@ -99,12 +97,12 @@
             <summary>How are Traditional Chinese books detected?</summary>
             <p>
               Before conversion starts, a sample of spine body text is scanned.
-              Characters that match a static list of common Traditional forms are
-              counted. Conversion is allowed when those markers make up at most
-              5% of Chinese characters in the sample. Books using Traditional
-              forms outside the list may pass incorrectly; Simplified books with
-              many marker characters (names, mixed editions) may fail
-              incorrectly.
+              Characters that match a static list of common Traditional forms
+              are counted. Conversion is allowed when those markers make up at
+              most 5% of Chinese characters in the sample. Books using
+              Traditional forms outside the list may pass incorrectly;
+              Simplified books with many marker characters (names, mixed
+              editions) may fail incorrectly.
             </p>
           </details>
 
@@ -128,7 +126,9 @@
           </details>
 
           <details class="faq-item">
-            <summary>What happens to existing ruby or code in a chapter?</summary>
+            <summary>
+              What happens to existing ruby or code in a chapter?
+            </summary>
             <p>
               Existing <code>ruby</code> markup is left unchanged. Scripts,
               styles, code blocks (<code>code</code>, <code>pre</code>), and
@@ -148,7 +148,9 @@
           </details>
 
           <details class="faq-item">
-            <summary>Why does validation unpack my file before conversion?</summary>
+            <summary>
+              Why does validation unpack my file before conversion?
+            </summary>
             <p>
               Scope checks run on the main thread before the worker starts. On
               success, the worker unpacks the EPUB again to convert it. That
@@ -180,7 +182,9 @@
         </p>
         <ul>
           <li>
-            <a href="https://github.com/donutboyy/epubpinyin">GitHub repository</a>
+            <a href="https://github.com/donutboyy/epubpinyin"
+              >GitHub repository</a
+            >
           </li>
           <li>
             <a href="https://github.com/donutboyy/epubpinyin/issues"
