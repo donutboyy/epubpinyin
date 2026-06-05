@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  dataTransferHasDroppedFiles,
   extractEpubFileFromDataTransfer,
   isAcceptedEpubFile,
 } from "@/convert/epub-file";
@@ -44,5 +45,17 @@ describe("extractEpubFileFromDataTransfer", () => {
     const transfer = new DataTransfer();
     transfer.items.add(makeFile("cover.png", "image/png"));
     expect(extractEpubFileFromDataTransfer(transfer)).toBeNull();
+  });
+});
+
+describe("dataTransferHasDroppedFiles", () => {
+  it("returns true when files were dropped", () => {
+    const transfer = new DataTransfer();
+    transfer.items.add(makeFile("notes.txt", "text/plain"));
+    expect(dataTransferHasDroppedFiles(transfer)).toBe(true);
+  });
+
+  it("returns false for an empty transfer", () => {
+    expect(dataTransferHasDroppedFiles(new DataTransfer())).toBe(false);
   });
 });
