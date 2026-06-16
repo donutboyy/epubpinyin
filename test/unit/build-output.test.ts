@@ -56,7 +56,7 @@ describe("production build output", () => {
   it("keeps the landing page static and the convert route on a separate bundle", async () => {
     const [landingHtml, convertHtml, assetNames] = await Promise.all([
       requireFreshBuild("index.html", "index.html"),
-      requireFreshBuild("convert.html", "convert.html"),
+      requireFreshBuild("convert/index.html", "convert/index.html"),
       readdir(join(distDir, "assets")),
     ]);
 

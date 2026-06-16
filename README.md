@@ -8,7 +8,7 @@ Add tone-marked pinyin above each Chinese character in reflowable EPUB files. Ru
 
 ```bash
 npm install
-npm run dev          # landing at /, tool at /convert.html
+npm run dev          # landing at /, tool at /convert
 npm test
 npm run lint
 npm run format:check
