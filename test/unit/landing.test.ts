@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const landingPath = join(process.cwd(), "index.html");
-const convertPath = join(process.cwd(), "convert.html");
+const convertPath = join(process.cwd(), "convert/index.html");
 const distLandingPath = join(process.cwd(), "dist/index.html");
 
 async function readDistLandingIfFresh(): Promise<string | null> {
@@ -39,7 +39,7 @@ describe("landing page content", () => {
     expect(html).toContain('id="how-it-works"');
     expect(html).toContain('id="faq"');
     expect(html).toContain('id="privacy"');
-    expect(html).toContain('href="convert.html"');
+    expect(html).toContain('href="/convert"');
     expect(html).toContain("Open conversion tool");
   });
 
@@ -79,7 +79,7 @@ describe("landing build output", () => {
 
     expect(html).toContain('id="faq"');
     expect(html).toContain("EPUB Pinyin Converter");
-    expect(html).toContain('href="convert.html"');
+    expect(html).toContain('href="/convert"');
     expect(html).toContain("https://github.com/donutboyy/epubpinyin/issues");
   });
 
