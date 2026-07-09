@@ -39,7 +39,7 @@ describe("landing page content", () => {
     expect(html).toContain('id="how-it-works"');
     expect(html).toContain('id="faq"');
     expect(html).toContain('id="privacy"');
-    expect(html).toContain('href="/convert.html"');
+    expect(html).toContain('href="convert.html"');
     expect(html).toContain("Open conversion tool");
   });
 
@@ -49,6 +49,16 @@ describe("landing page content", () => {
     expect(html).toContain("https://github.com/donutboyy/epubpinyin");
     expect(html).toContain("https://github.com/donutboyy/epubpinyin/issues");
     expect(html).toContain("Report an issue");
+  });
+
+  it("includes canonical and Open Graph meta tags", async () => {
+    const html = await readFile(landingPath, "utf8");
+
+    expect(html).toContain('rel="canonical"');
+    expect(html).toContain('property="og:title"');
+    expect(html).toContain('property="og:description"');
+    expect(html).toContain('name="twitter:card"');
+    expect(html).toContain('rel="icon"');
   });
 
   it("documents key v1 scope limits in the FAQ", async () => {
@@ -69,7 +79,7 @@ describe("landing build output", () => {
 
     expect(html).toContain('id="faq"');
     expect(html).toContain("EPUB Pinyin Converter");
-    expect(html).toContain('href="/convert.html"');
+    expect(html).toContain('href="convert.html"');
     expect(html).toContain("https://github.com/donutboyy/epubpinyin/issues");
   });
 
