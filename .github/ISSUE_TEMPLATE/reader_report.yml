@@ -4,9 +4,9 @@ title: "[Reader]: "
 labels: ["reader-compat"]
 body:
   - type: markdown
-    attributions: []
-    value: |
-      Help build a community-tested reader list. Please do **not** attach full copyrighted books.
+    attributes:
+      value: |
+        Help build a community-tested reader list. Please do **not** attach full copyrighted books.
 
   - type: input
     id: reader
