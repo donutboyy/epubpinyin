@@ -38,6 +38,15 @@ body {
   text-decoration: underline;
 }
 
+.eyebrow a:focus-visible,
+.file-input:focus-within span,
+.continue-button:focus-visible,
+.dismiss-button:focus-visible,
+.cancel-button:focus-visible {
+  outline: 2px solid #0b5cab;
+  outline-offset: 2px;
+}
+
 h1 {
   font-size: clamp(1.5rem, 3vw, 2rem);
   margin: 0;

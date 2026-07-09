@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { SITE_URL } from "@/site";
+import { SITE_OG_IMAGE_URL, SITE_URL } from "@/site";
 
 const publicDir = join(process.cwd(), "public");
 
@@ -23,5 +23,11 @@ describe("robots.txt", () => {
     expect(robots).toContain("User-agent: *");
     expect(robots).toContain("Allow: /");
     expect(robots).toContain(`Sitemap: ${SITE_URL}sitemap.xml`);
+  });
+});
+
+describe("site constants", () => {
+  it("exposes the social preview image at the domain root", () => {
+    expect(SITE_OG_IMAGE_URL).toBe("https://epubpinyin.com/og-image.png");
   });
 });

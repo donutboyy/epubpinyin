@@ -15,17 +15,30 @@
       content="Add tone-marked pinyin above Chinese characters in reflowable EPUB files. Conversion runs entirely in your browser."
     />
     <meta property="og:url" content="https://epubpinyin.com/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://epubpinyin.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="EPUB Pinyin Converter — add tone-marked pinyin to Chinese EPUBs in your browser"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="EPUB Pinyin Converter" />
     <meta
       name="twitter:description"
       content="Add tone-marked pinyin above Chinese characters in reflowable EPUB files. Conversion runs entirely in your browser."
+    />
+    <meta name="twitter:image" content="https://epubpinyin.com/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="EPUB Pinyin Converter — add tone-marked pinyin to Chinese EPUBs in your browser"
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>EPUB Pinyin Converter</title>
     <link rel="stylesheet" href="/src/styles/landing.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <p class="eyebrow">Local conversion</p>
       <h1>EPUB Pinyin Converter</h1>
@@ -44,7 +57,7 @@
       </nav>
     </header>
 
-    <main>
+    <main id="main">
       <section id="how-it-works">
         <h2>How it works</h2>
         <ol>
@@ -157,8 +170,16 @@
             <summary>Will the annotated book work on my e-reader?</summary>
             <p>
               Annotated books target standard reflowable EPUB readers, but
-              display varies by device and app. There is no compatibility
+              display varies by device and app. There is no formal compatibility
               guarantee in v1.
+            </p>
+            <p>
+              During development, output was smoke-tested in browser-based EPUB
+              readers. If you try a physical e-reader or reading app, please
+              <a href="https://github.com/donutboyy/epubpinyin/issues"
+                >report what works (or doesn’t)</a
+              >
+              so we can build a community-tested list.
             </p>
           </details>
 

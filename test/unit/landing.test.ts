@@ -57,8 +57,13 @@ describe("landing page content", () => {
     expect(html).toContain('rel="canonical"');
     expect(html).toContain('property="og:title"');
     expect(html).toContain('property="og:description"');
+    expect(html).toContain('property="og:image"');
+    expect(html).toContain("og-image.png");
     expect(html).toContain('name="twitter:card"');
+    expect(html).toContain("summary_large_image");
     expect(html).toContain('rel="icon"');
+    expect(html).toContain('class="skip-link"');
+    expect(html).toContain('id="main"');
   });
 
   it("documents key v1 scope limits in the FAQ", async () => {
@@ -70,6 +75,7 @@ describe("landing page content", () => {
     expect(html).toContain("50&nbsp;MB");
     expect(html).toContain("Traditional Chinese");
     expect(html).toContain("Local conversion");
+    expect(html).toContain("community-tested list");
   });
 });
 
@@ -87,5 +93,9 @@ describe("landing build output", () => {
     const html = await readFile(convertPath, "utf8");
     expect(html).toContain('name="description"');
     expect(html).toContain("Runs locally in your browser");
+    expect(html).toContain('property="og:title"');
+    expect(html).toContain('property="og:image"');
+    expect(html).toContain('name="robots"');
+    expect(html).toContain("noindex");
   });
 });

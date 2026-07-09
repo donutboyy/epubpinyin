@@ -1,8 +1,13 @@
 # EPUB Pinyin Converter
 
+[![Live site](https://img.shields.io/badge/site-epubpinyin.com-0b5cab)](https://epubpinyin.com/)
+[![CI](https://github.com/donutboyy/epubpinyin/actions/workflows/ci.yml/badge.svg)](https://github.com/donutboyy/epubpinyin/actions/workflows/ci.yml)
+
 Add tone-marked pinyin above each Chinese character in reflowable EPUB files. Runs entirely in your browser—files are never uploaded to a server.
 
-**Status:** v1 complete. Full-book conversion in a Web Worker with per-chapter progress, cancel, pre-upload scope validation, and convert UI with drag-and-drop at `/convert`. Landing page (FAQ, privacy, GitHub links) at `/`. Deployed to [epubpinyin.com](https://epubpinyin.com/) via GitHub Pages.
+![EPUB Pinyin Converter — add tone-marked pinyin to Chinese EPUBs in your browser](docs/screenshots/og-preview.png)
+
+**Status:** v1.0.0. Full-book conversion in a Web Worker with per-chapter progress, cancel, pre-upload scope validation, and convert UI with drag-and-drop at `/convert`. Landing page (FAQ, privacy, GitHub links) at `/`. Deployed to [epubpinyin.com](https://epubpinyin.com/) via GitHub Pages.
 
 ## Development
 
