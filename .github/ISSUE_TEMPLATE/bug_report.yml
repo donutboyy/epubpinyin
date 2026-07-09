@@ -4,9 +4,9 @@ title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
-    attributions: []
-    value: |
-      Thanks for reporting. EPUB Pinyin Converter runs entirely in your browser—please do **not** attach copyrighted book files unless you have rights to share them. A minimal repro EPUB or redacted OPF/XHTML snippet is enough when possible.
+    attributes:
+      value: |
+        Thanks for reporting. EPUB Pinyin Converter runs entirely in your browser—please do **not** attach copyrighted book files unless you have rights to share them. A minimal repro EPUB or redacted OPF/XHTML snippet is enough when possible.
 
   - type: textarea
     id: what-happened
