@@ -2,7 +2,7 @@
 
 Add tone-marked pinyin above each Chinese character in reflowable EPUB files. Runs entirely in your browser—files are never uploaded to a server.
 
-**Status:** Full-book conversion in a Web Worker with per-chapter progress, cancel, pre-upload scope validation, and convert UI with drag-and-drop (`/convert`). Landing page (FAQ, privacy, GitHub links) is live at `/`; SEO files and production deploy are Phase 8.
+**Status:** v1 complete. Full-book conversion in a Web Worker with per-chapter progress, cancel, pre-upload scope validation, and convert UI with drag-and-drop (`convert.html`). Landing page (FAQ, privacy, GitHub links) at `/`. Deployed to [GitHub Pages](https://donutboyy.github.io/epubpinyin/).
 
 ## Development
 
@@ -14,6 +14,19 @@ npm run lint
 npm run format:check
 npm run build
 npm run check        # format + lint + test + build
+```
+
+## Deploy
+
+Production deploys to **GitHub Pages** at [https://donutboyy.github.io/epubpinyin/](https://donutboyy.github.io/epubpinyin/) via `.github/workflows/deploy.yml` on pushes to `main`.
+
+First-time setup in the GitHub repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Local production preview:
+
+```bash
+VITE_BASE_PATH=/epubpinyin/ npm run build
+npx vite preview
 ```
 
 ## What it does
@@ -46,7 +59,7 @@ Reader display varies by device; no compatibility guarantees in v1.
 
 - Vite, React, TypeScript
 - JSZip + pinyin-pro in a Web Worker (conversion pipeline)
-- Static hosting (landing at `/`, tool at `/convert`)—deploy in Phase 8
+- Static hosting on GitHub Pages (landing at `/`, tool at `convert.html`)
 
 See [docs/implementation-plan.md](docs/implementation-plan.md) for build order and testing strategy, [docs/adr/0001-initial-architecture.md](docs/adr/0001-initial-architecture.md) for architecture decisions, and [CONTEXT.md](CONTEXT.md) for product terminology.
 

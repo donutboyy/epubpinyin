@@ -16,7 +16,7 @@ Tests use **Vitest** (same toolchain as Vite). Prefer **unit tests** for pure lo
 | 5 Annotation correctness     | **Done** | Extended skip regions, idempotence, name/sandhi spot tests, alt-text policy  |
 | 6 Convert UI                 | **Done** | DnD + file picker; reducer tests; validation UI message contract             |
 | 7 Landing + trust content    | **Done** | FAQ, privacy, GitHub/issues links, landing content test                      |
-| 8 SEO + deploy               | Pending  | robots.txt, sitemap, meta, production host                                   |
+| 8 SEO + deploy               | **Done** | robots.txt, sitemap, meta, GitHub Pages deploy workflow                      |
 
 ---
 
@@ -240,6 +240,8 @@ Build **minimal invalid fixtures** (or inline OPF/XML strings) rather than large
 ---
 
 ## Phase 8 — SEO + deploy
+
+**Status: done.** `public/robots.txt`, `public/sitemap.xml`, landing OG/canonical meta, favicon, GitHub Pages deploy workflow (`.github/workflows/deploy.yml`), build-output smoke tests.
 
 8.1 `robots.txt`, `sitemap.xml`.  
 8.2 Landing meta title/description (static, not client-only on `/convert`).  
