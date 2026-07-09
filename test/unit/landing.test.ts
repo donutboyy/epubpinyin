@@ -39,7 +39,7 @@ describe("landing page content", () => {
     expect(html).toContain('id="how-it-works"');
     expect(html).toContain('id="faq"');
     expect(html).toContain('id="privacy"');
-    expect(html).toContain('href="/convert"');
+    expect(html).toContain('href="convert/"');
     expect(html).toContain("Open conversion tool");
   });
 
@@ -79,7 +79,7 @@ describe("landing build output", () => {
 
     expect(html).toContain('id="faq"');
     expect(html).toContain("EPUB Pinyin Converter");
-    expect(html).toContain('href="/convert"');
+    expect(html).toContain('href="convert/"');
     expect(html).toContain("https://github.com/donutboyy/epubpinyin/issues");
   });
 
