@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://epubpinyin.com/
+    about: FAQ, scope limits, and privacy on the product site
+  - name: Product terminology
+    url: https://github.com/donutboyy/epubpinyin/blob/main/CONTEXT.md
+    about: Glossary and v1 scope boundaries

@@ -53,6 +53,10 @@ describe("production build output", () => {
     expect(sitemap).toContain("<urlset");
   });
 
+  it("copies social preview image into dist", async () => {
+    await requireFreshBuild("public/og-image.png", "og-image.png");
+  });
+
   it("keeps the landing page static and the convert route on a separate bundle", async () => {
     const [landingHtml, convertHtml, assetNames] = await Promise.all([
       requireFreshBuild("index.html", "index.html"),

@@ -1,0 +1,38 @@
+name: Reader compatibility report
+description: Share whether an annotated EPUB displays correctly on your device or app
+title: "[Reader]: "
+labels: ["reader-compat"]
+body:
+  - type: markdown
+    attributions: []
+    value: |
+      Help build a community-tested reader list. Please do **not** attach full copyrighted books.
+
+  - type: input
+    id: reader
+    attributes:
+      label: E-reader or reading app
+      placeholder: Apple Books on iOS 18, KOReader on Kobo, …
+    validations:
+      required: true
+
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Pinyin displays correctly above characters
+        - Pinyin shows but layout/spacing is off
+        - Ruby or pinyin missing
+        - Book fails to open
+        - Other (describe below)
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Font size, theme, chapter type, or screenshots (redacted) welcome
+    validations:
+      required: false
