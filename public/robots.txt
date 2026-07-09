@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://donutboyy.github.io/epubpinyin/sitemap.xml
+Sitemap: https://epubpinyin.com/sitemap.xml

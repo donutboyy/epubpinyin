@@ -1,8 +1,8 @@
-/** Canonical production origin (GitHub Pages project site). */
-export const SITE_ORIGIN = "https://donutboyy.github.io";
+/** Canonical production origin (custom domain on GitHub Pages). */
+export const SITE_ORIGIN = "https://epubpinyin.com";
 
-/** Repository path segment on GitHub Pages. */
-export const SITE_BASE_PATH = "/epubpinyin";
+/** Path prefix when hosted (empty at domain root). */
+export const SITE_BASE_PATH = "";
 
 /** Full canonical site URL with trailing slash. */
-export const SITE_URL = `${SITE_ORIGIN}${SITE_BASE_PATH}/`;
+export const SITE_URL = `${SITE_ORIGIN}/`;

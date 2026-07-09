@@ -34,7 +34,7 @@ jobs:
         run: npm ci
 
       - name: Build for GitHub Pages
-        run: VITE_BASE_PATH=/epubpinyin/ npm run build
+        run: npm run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
