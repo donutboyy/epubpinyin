@@ -2,7 +2,7 @@
 
 Add tone-marked pinyin above each Chinese character in reflowable EPUB files. Runs entirely in your browser—files are never uploaded to a server.
 
-**Status:** v1 complete. Full-book conversion in a Web Worker with per-chapter progress, cancel, pre-upload scope validation, and convert UI with drag-and-drop (`convert.html`). Landing page (FAQ, privacy, GitHub links) at `/`. Deployed to [epubpinyin.com](https://epubpinyin.com/) via GitHub Pages.
+**Status:** v1 complete. Full-book conversion in a Web Worker with per-chapter progress, cancel, pre-upload scope validation, and convert UI with drag-and-drop at `/convert`. Landing page (FAQ, privacy, GitHub links) at `/`. Deployed to [epubpinyin.com](https://epubpinyin.com/) via GitHub Pages.
 
 ## Development
 
@@ -13,7 +13,7 @@ npm test
 npm run lint
 npm run format:check
 npm run build
-npm run check        # format + lint + test + build
+npm run check        # format + lint + build + test
 ```
 
 ## Deploy
@@ -26,7 +26,7 @@ Local production preview:
 
 ```bash
 npm run build
-npx vite preview
+npm run preview
 ```
 
 ## What it does
@@ -59,7 +59,7 @@ Reader display varies by device; no compatibility guarantees in v1.
 
 - Vite, React, TypeScript
 - JSZip + pinyin-pro in a Web Worker (conversion pipeline)
-- Static hosting on GitHub Pages (landing at `/`, tool at `convert.html`)
+- Static hosting on GitHub Pages (landing at `/`, tool at `/convert`)
 
 See [docs/implementation-plan.md](docs/implementation-plan.md) for build order and testing strategy, [docs/adr/0001-initial-architecture.md](docs/adr/0001-initial-architecture.md) for architecture decisions, and [CONTEXT.md](CONTEXT.md) for product terminology.
 
