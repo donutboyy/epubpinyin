@@ -2,7 +2,7 @@
 
 Add tone-marked pinyin above each Chinese character in reflowable EPUB files. Runs entirely in your browser—files are never uploaded to a server.
 
-**Status:** v1 complete. Full-book conversion in a Web Worker with per-chapter progress, cancel, pre-upload scope validation, and convert UI with drag-and-drop (`convert.html`). Landing page (FAQ, privacy, GitHub links) at `/`. Deployed to [GitHub Pages](https://donutboyy.github.io/epubpinyin/).
+**Status:** v1 complete. Full-book conversion in a Web Worker with per-chapter progress, cancel, pre-upload scope validation, and convert UI with drag-and-drop (`convert.html`). Landing page (FAQ, privacy, GitHub links) at `/`. Deployed to [epubpinyin.com](https://epubpinyin.com/) via GitHub Pages.
 
 ## Development
 
@@ -18,14 +18,14 @@ npm run check        # format + lint + test + build
 
 ## Deploy
 
-Production deploys to **GitHub Pages** at [https://donutboyy.github.io/epubpinyin/](https://donutboyy.github.io/epubpinyin/) via `.github/workflows/deploy.yml` on pushes to `main`.
+Production deploys to **GitHub Pages** at [https://epubpinyin.com/](https://epubpinyin.com/) via `.github/workflows/deploy.yml` on pushes to `main`.
 
 First-time setup in the GitHub repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 Local production preview:
 
 ```bash
-VITE_BASE_PATH=/epubpinyin/ npm run build
+npm run build
 npx vite preview
 ```
 
