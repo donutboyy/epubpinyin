@@ -11,7 +11,7 @@ export function App() {
     <div className="convert-app">
       <header className="convert-header">
         <p className="eyebrow">
-          <a href="index.html">EPUB Pinyin Converter</a>
+          <a href={import.meta.env.BASE_URL}>EPUB Pinyin Converter</a>
         </p>
         <h1>Convert EPUB</h1>
       </header>
